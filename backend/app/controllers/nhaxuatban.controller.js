@@ -9,7 +9,7 @@ export const create = async (req, res, next) => {
   }
   try {
     const document = await NhaXuatBanService.create(req.body);
-    return res.send(document);
+    return res.status(201).send(document);
   } catch (error) {
     return next(error);
   }

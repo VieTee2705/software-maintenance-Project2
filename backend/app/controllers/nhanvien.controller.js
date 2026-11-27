@@ -14,7 +14,7 @@ export const create = async (req, res, next) => {
 
     // Không trả mật khẩu về
     document.Password = undefined;
-    return res.send(document);
+    return res.status(201).send(document);
   } catch (error) {
     return next(error); // Chuyển lỗi cho middleware (vd: lỗi 409 duplicate)
   }

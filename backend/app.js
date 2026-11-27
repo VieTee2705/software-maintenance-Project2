@@ -1,6 +1,8 @@
 // app.js
 import express from "express";
 import cors from "cors";
+import path from "path";
+import { fileURLToPath } from "url";
 import ApiError from "./app/api-error.js";
 import nhanVienRouter from "./app/routes/nhanvien.route.js";
 import docGiaRouter from "./app/routes/docgia.route.js";
@@ -17,6 +19,8 @@ import { httpRequestLogger } from "./app/middleware/requestLogger.middleware.js"
 import logger from "./app/utils/logger.js";
 import { openApiSpec, renderSwaggerHtml } from "./app/docs/openapi.js";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const app = express();
 
 // --- Cấu hình Middleware ---
@@ -26,7 +30,7 @@ const allowedOrigins = process.env.CORS_ORIGIN
 app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json());
 app.use(httpRequestLogger);
-app.use("/uploads", express.static("public/uploads"));
+app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
 
 // --- Tài liệu OpenAPI / Swagger ---
 app.get("/api-docs.json", (_req, res) => {
