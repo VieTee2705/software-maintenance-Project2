@@ -44,5 +44,10 @@ YeuCauMuonSachSchema.virtual("ThongTinDocGia", {
   justOne: true,
 });
 
+// Chỉ mục tối ưu lọc lịch sử mượn, trạng thái và hạn trả
+YeuCauMuonSachSchema.index({ MaDocGia: 1, TrangThai: 1, NgayYeuCau: -1 });
+YeuCauMuonSachSchema.index({ TrangThai: 1, NgayYeuCau: -1 });
+YeuCauMuonSachSchema.index({ NgayHenTra: 1 });
+
 const YeuCauMuonSach = mongoose.model("YeuCauMuonSach", YeuCauMuonSachSchema);
 export default YeuCauMuonSach;

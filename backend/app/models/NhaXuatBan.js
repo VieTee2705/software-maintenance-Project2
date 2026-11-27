@@ -7,5 +7,7 @@ const nhaXuatBanSchema = new mongoose.Schema({
     diaChi: { type: String }, //    
 });
 
+nhaXuatBanSchema.index({ tenNXB: 1 });
+
 const NhaXuatBan = mongoose.model('NhaXuatBan', nhaXuatBanSchema);
 export default NhaXuatBan;

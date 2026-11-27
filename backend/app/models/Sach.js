@@ -30,5 +30,11 @@ SachSchema.virtual("thongTinNXB", {
   justOne: true,
 });
 
+// Chỉ mục tối ưu truy vấn tìm kiếm, lọc và sắp xếp
+SachSchema.index({ TenSach: 1 });
+SachSchema.index({ MaNXB: 1, SoQuyen: 1 });
+SachSchema.index({ TacGia: 1 });
+SachSchema.index({ NamXuatBan: -1 });
+
 const Sach = mongoose.model("Sach", SachSchema);
 export default Sach;

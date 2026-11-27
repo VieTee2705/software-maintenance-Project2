@@ -58,5 +58,7 @@ docGiaSchema.methods.comparePassword = async function (candidatePassword) {
   return this.password === candidatePassword;
 };
 
+docGiaSchema.index({ tenDocGia: 1, hoLot: 1 });
+
 const DocGia = mongoose.model("DocGia", docGiaSchema);
 export default DocGia;

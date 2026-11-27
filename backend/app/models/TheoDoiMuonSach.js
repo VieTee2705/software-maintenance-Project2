@@ -28,5 +28,8 @@ TheoDoiMuonSachSchema.virtual("ThongTinSach", {
   justOne: true,
 });
 
+TheoDoiMuonSachSchema.index({ MaDocGia: 1, NgayMuon: -1 });
+TheoDoiMuonSachSchema.index({ MaSach: 1, NgayTra: 1 });
+
 const TheoDoiMuonSach = mongoose.model('TheoDoiMuonSach', TheoDoiMuonSachSchema);
 export default TheoDoiMuonSach;

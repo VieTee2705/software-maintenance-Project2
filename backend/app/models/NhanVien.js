@@ -65,5 +65,7 @@ NhanVienSchema.methods.comparePassword = async function (candidatePassword) {
   return this.Password === candidatePassword;
 };
 
+NhanVienSchema.index({ Chucvu: 1, HoTenNV: 1 });
+
 const NhanVien = mongoose.model("NhanVien", NhanVienSchema);
 export default NhanVien;
