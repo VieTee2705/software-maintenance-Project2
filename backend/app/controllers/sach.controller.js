@@ -1,5 +1,6 @@
 import SachService from "../services/sach.service.js";
 import ApiError from "../api-error.js";
+import logger from "../utils/logger.js";
 
 export const create = async (req, res, next) => {
   // 1. Kiểm tra các trường bắt buộc (Giữ nguyên code của bạn)
@@ -107,6 +108,10 @@ export const deleteOne = async (req, res, next) => {
     if (!document) {
       return next(new ApiError(404, "Không tìm thấy sách"));
     }
+    logger.audit("DELETE_BOOK", req.user, {
+      bookId: req.params.id,
+      maSach: document.MaSach,
+    });
     return res.send({ message: "Sách đã được xóa thành công" });
   } catch (error) {
     return next(

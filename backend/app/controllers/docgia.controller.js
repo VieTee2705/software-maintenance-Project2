@@ -3,6 +3,7 @@ import DocGiaService from "../services/docgia.service.js";
 import DocGia from "../models/Docgia.js";
 import ApiError from "../api-error.js";
 import { signAccessToken } from "../middleware/auth.middleware.js";
+import logger from "../utils/logger.js";
 
 export const create2 = async (req, res, next) => {
   if (
@@ -88,6 +89,10 @@ export const deleteOne = async (req, res, next) => {
     if (!document) {
       return next(new ApiError(404, "Không tìm thấy độc giả"));
     }
+    logger.audit("DELETE_READER", req.user, {
+      readerId: req.params.id,
+      maDocGia: document.maDocGia,
+    });
     return res.send({ message: "Độc giả đã được xóa thành công" });
   } catch (error) {
     return next(

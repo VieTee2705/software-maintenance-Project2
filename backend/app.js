@@ -13,13 +13,26 @@ import {
   normalizeRequestPayload,
   responseEnvelopeMiddleware,
 } from "./app/middleware/contract.middleware.js";
+import { httpRequestLogger } from "./app/middleware/requestLogger.middleware.js";
+import logger from "./app/utils/logger.js";
+import { openApiSpec, renderSwaggerHtml } from "./app/docs/openapi.js";
 
 const app = express();
 
 // --- Cấu hình Middleware ---
 app.use(cors());
 app.use(express.json());
+app.use(httpRequestLogger);
 app.use("/uploads", express.static("public/uploads"));
+
+// --- Tài liệu OpenAPI / Swagger ---
+app.get("/api-docs.json", (_req, res) => {
+  res.json(openApiSpec);
+});
+app.get("/api-docs", (_req, res) => {
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.send(renderSwaggerHtml("/api-docs.json"));
+});
 
 // --- Router API chuẩn hóa hợp đồng JSON & Versioning ---
 const apiRouter = express.Router();
@@ -56,6 +69,23 @@ app.use((req, res, next) => {
 app.use((err, req, res, next) => {
   const statusCode = typeof err.statusCode === "number" ? err.statusCode : 500;
   const message = err.message || "Lỗi nội bộ server";
+
+  if (statusCode >= 500) {
+    logger.error(message, {
+      statusCode,
+      method: req.method,
+      url: req.originalUrl,
+      stack: err.stack,
+      user: req.user || null,
+    });
+  } else {
+    logger.warn(message, {
+      statusCode,
+      method: req.method,
+      url: req.originalUrl,
+    });
+  }
+
   return res.status(statusCode).json({
     success: false,
     message,
