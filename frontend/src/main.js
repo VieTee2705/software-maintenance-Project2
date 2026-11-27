@@ -14,6 +14,18 @@ axios.interceptors.request.use((config) => {
   return config;
 });
 
+axios.interceptors.response.use((response) => {
+  if (
+    response.data &&
+    typeof response.data === "object" &&
+    response.data.success === true &&
+    "data" in response.data
+  ) {
+    response.data = response.data.data;
+  }
+  return response;
+});
+
 const app = createApp(App);
 
 app.use(router);

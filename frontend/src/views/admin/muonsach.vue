@@ -85,10 +85,10 @@
           </thead>
           <tbody>
             <tr v-for="req in filteredRequests" :key="req._id">
-              <td class="ps-4 small text-muted">{{ formatDateTime(req.NgayYeuCau) }}</td>
-              <td class="small fw-medium">{{ formatDate(req.NgayHenTra) }}</td>
+              <td class="ps-4 small text-muted">{{ formatDateTime(req.ngayYeuCau) }}</td>
+              <td class="small fw-medium">{{ formatDate(req.ngayHenTra) }}</td>
               <td>
-                <div v-if="req.MaDocGia">
+                <div v-if="req.maDocGia">
                   <div class="fw-semibold text-dark">
                     {{ getReaderDisplay(req).fullName }}
                   </div>
@@ -105,19 +105,19 @@
               <td class="text-center">
                 <button class="btn btn-sm btn-subtle" @click="viewDetails(req)">
                   <i class="fas fa-book-open me-1"></i>
-                  Xem {{ req.DanhSachSach.length }} đầu sách
+                  Xem {{ (req.danhSachSach || []).length }} đầu sách
                 </button>
               </td>
 
               <td class="text-center">
-                <span :class="getBorrowStatusInfo(req.TrangThai, req).badgeClass">
-                  <i :class="getBorrowStatusInfo(req.TrangThai, req).icon"></i>
-                  {{ getBorrowStatusInfo(req.TrangThai, req).text }}
+                <span :class="getBorrowStatusInfo(req.trangThai, req).badgeClass">
+                  <i :class="getBorrowStatusInfo(req.trangThai, req).icon"></i>
+                  {{ getBorrowStatusInfo(req.trangThai, req).text }}
                 </span>
               </td>
 
               <td class="text-center">
-                <div v-if="req.TrangThai === 'DangCho'" class="d-inline-flex gap-2">
+                <div v-if="req.trangThai === 'DangCho'" class="d-inline-flex gap-2">
                   <button class="btn btn-forest btn-sm" @click="updateStatus(req._id, 'DaDuyet')">
                     <i class="fas fa-check me-1"></i> Duyệt
                   </button>
@@ -125,7 +125,7 @@
                     <i class="fas fa-times me-1"></i> Từ chối
                   </button>
                 </div>
-                <div v-else-if="req.TrangThai === 'DaDuyet'">
+                <div v-else-if="req.trangThai === 'DaDuyet'">
                   <button class="btn btn-orange btn-sm" @click="updateStatus(req._id, 'DaTra')">
                     <i class="fas fa-undo-alt me-1"></i> Xác nhận trả
                   </button>
@@ -165,15 +165,15 @@
               </div>
               <div class="col-md-6">
                 <small class="text-muted d-block">Thời gian</small>
-                <div class="small">Ngày yêu cầu: <strong>{{ formatDateTime(selectedRequest.NgayYeuCau) }}</strong></div>
-                <div class="small">Ngày hẹn trả: <strong>{{ formatDate(selectedRequest.NgayHenTra) }}</strong></div>
+                <div class="small">Ngày yêu cầu: <strong>{{ formatDateTime(selectedRequest.ngayYeuCau) }}</strong></div>
+                <div class="small">Ngày hẹn trả: <strong>{{ formatDate(selectedRequest.ngayHenTra) }}</strong></div>
               </div>
             </div>
 
             <h6 class="fw-semibold text-dark mb-3">Danh sách sách yêu cầu</h6>
             <ul class="list-group">
               <li
-                v-for="(book, idx) in selectedRequest.DanhSachSach"
+                v-for="(book, idx) in (selectedRequest.danhSachSach || [])"
                 :key="book._id || idx"
                 class="list-group-item d-flex justify-content-between align-items-center py-3"
               >
@@ -190,11 +190,11 @@
                     <small class="text-muted d-block" v-if="getModalBookAuthor(book)">
                       Tác giả: {{ getModalBookAuthor(book) }}
                     </small>
-                    <small class="text-muted">Mã sách: {{ book.MaSach }}</small>
+                    <small class="text-muted">Mã sách: {{ book.maSach }}</small>
                   </div>
                 </div>
                 <span class="status-badge status-borrowed">
-                  SL: {{ book.SoLuong || 1 }}
+                  SL: {{ book.soLuong || 1 }}
                 </span>
               </li>
             </ul>
@@ -233,9 +233,9 @@ const fetchAllData = async (showNotice = false) => {
   isLoading.value = true;
   try {
     const [reqRes, readerRes, bookRes] = await Promise.all([
-      axios.get("http://localhost:3000/api/yeucaumuonsach"),
-      axios.get("http://localhost:3000/api/docgia").catch(() => ({ data: [] })),
-      axios.get("http://localhost:3000/api/sach").catch(() => ({ data: [] })),
+      axios.get("http://localhost:3000/api/v1/yeucaumuonsach"),
+      axios.get("http://localhost:3000/api/v1/docgia").catch(() => ({ data: [] })),
+      axios.get("http://localhost:3000/api/v1/sach").catch(() => ({ data: [] })),
     ]);
     requests.value = reqRes.data;
     readers.value = readerRes.data;
@@ -258,29 +258,29 @@ onMounted(() => {
 const getReaderDisplay = (req) => resolveReaderInfo(req, readers.value);
 
 const findBookInfo = (item) => {
-  if (item.ThongTinSach) return item.ThongTinSach;
-  return books.value.find((b) => b.MaSach === item.MaSach || b._id === item.MaSach);
+  if (item.thongTinSach) return item.thongTinSach;
+  return books.value.find((b) => b.maSach === item.maSach || b._id === item.maSach);
 };
 
 const getModalBookTitle = (item) => {
   const info = findBookInfo(item);
-  return info?.TenSach || item.TenSach || "Sách không xác định";
+  return info?.tenSach || item.tenSach || "Sách không xác định";
 };
 
 const getModalBookAuthor = (item) => {
   const info = findBookInfo(item);
-  return info?.TacGia || "";
+  return info?.tacGia || "";
 };
 
 const getModalBookImage = (item) => {
   const info = findBookInfo(item);
-  return getBookImageUrl(info?.HinhAnh);
+  return getBookImageUrl(info?.hinhAnh);
 };
 
 const statusCounts = computed(() => {
   const counts = { DangCho: 0, DaDuyet: 0, DaTra: 0, TuChoi: 0 };
   for (const r of requests.value) {
-    if (counts[r.TrangThai] !== undefined) counts[r.TrangThai]++;
+    if (counts[r.trangThai] !== undefined) counts[r.trangThai]++;
   }
   return counts;
 });
@@ -288,7 +288,7 @@ const statusCounts = computed(() => {
 const filteredRequests = computed(() => {
   return requests.value.filter((req) => {
     const matchStatus =
-      statusFilter.value === "ALL" || req.TrangThai === statusFilter.value;
+      statusFilter.value === "ALL" || req.trangThai === statusFilter.value;
     if (!matchStatus) return false;
 
     if (!searchText.value.trim()) return true;
@@ -298,9 +298,9 @@ const filteredRequests = computed(() => {
       reader.fullName.toLowerCase().includes(kw) ||
       reader.maDocGia.toLowerCase().includes(kw) ||
       reader.email.toLowerCase().includes(kw);
-    const matchBooks = (req.DanhSachSach || []).some((b) =>
+    const matchBooks = (req.danhSachSach || []).some((b) =>
       getModalBookTitle(b).toLowerCase().includes(kw) ||
-      (b.MaSach || "").toLowerCase().includes(kw)
+      (b.maSach || "").toLowerCase().includes(kw)
     );
     return matchReader || matchBooks;
   });
@@ -315,7 +315,7 @@ const statusActionLabels = {
 const updateStatus = async (id, status) => {
   if (!confirm("Bạn chắc chắn muốn đổi trạng thái phiếu mượn này?")) return;
   try {
-    await axios.put(`http://localhost:3000/api/yeucaumuonsach/${id}`, { TrangThai: status });
+    await axios.put(`http://localhost:3000/api/v1/yeucaumuonsach/${id}`, { trangThai: status });
     toast.success(statusActionLabels[status] || "Cập nhật trạng thái thành công!");
     fetchAllData(false);
   } catch (error) {

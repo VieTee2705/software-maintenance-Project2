@@ -96,7 +96,7 @@ const handleLogin = async () => {
   isLoading.value = true;
 
   try {
-    const response = await axios.post("http://localhost:3000/api/auth/login", {
+    const response = await axios.post("http://localhost:3000/api/v1/auth/login", {
       username: username.value,
       password: password.value,
     });

@@ -4,6 +4,7 @@ import upload from "../middleware/upload.js";
 import { verifyToken, requireRole } from "../middleware/auth.middleware.js";
 import { validateBody } from "../middleware/validate.middleware.js";
 import { validateBookPayload } from "../validators/schemas.validator.js";
+import { normalizeRequestPayload } from "../middleware/contract.middleware.js";
 
 const router = express.Router();
 
@@ -14,6 +15,7 @@ router
     verifyToken,
     requireRole("admin", "nhanvien"),
     upload.single("HinhAnh"),
+    normalizeRequestPayload,
     validateBody((b) => validateBookPayload(b, false)),
     sachController.create
   )
@@ -26,6 +28,7 @@ router
     verifyToken,
     requireRole("admin", "nhanvien"),
     upload.single("HinhAnh"),
+    normalizeRequestPayload,
     validateBody((b) => validateBookPayload(b, true)),
     sachController.update
   )

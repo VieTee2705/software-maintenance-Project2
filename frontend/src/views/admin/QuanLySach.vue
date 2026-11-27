@@ -39,11 +39,11 @@ const retrieveBooks = async () => {
 };
 
 const totalCopies = computed(() =>
-  books.value.reduce((sum, b) => sum + (Number(b.SoQuyen) || 0), 0)
+  books.value.reduce((sum, b) => sum + (Number(b.soQuyen ?? b.SoQuyen) || 0), 0)
 );
 
 const outOfStockCount = computed(() =>
-  books.value.filter((b) => (Number(b.SoQuyen) || 0) <= 0).length
+  books.value.filter((b) => (Number(b.soQuyen ?? b.SoQuyen) || 0) <= 0).length
 );
 
 const filteredBooks = computed(() => {
@@ -53,9 +53,9 @@ const filteredBooks = computed(() => {
     const text = searchText.value.toLowerCase().trim();
     list = list.filter(
       (book) =>
-        (book.TenSach || "").toLowerCase().includes(text) ||
-        (book.MaSach || "").toLowerCase().includes(text) ||
-        (book.TacGia || "").toLowerCase().includes(text)
+        (book.tenSach || "").toLowerCase().includes(text) ||
+        (book.maSach || "").toLowerCase().includes(text) ||
+        (book.tacGia || "").toLowerCase().includes(text)
     );
   }
 
@@ -63,23 +63,23 @@ const filteredBooks = computed(() => {
     const nxbObj = publishers.value.find((n) => n._id === selectedPublisher.value);
     list = list.filter(
       (book) =>
-        book.MaNXB === selectedPublisher.value ||
-        (nxbObj && book.MaNXB === nxbObj.maNXB)
+        book.maNXB === selectedPublisher.value ||
+        (nxbObj && book.maNXB === nxbObj.maNXB)
     );
   }
 
   if (stockFilter.value === "available") {
-    list = list.filter((b) => (b.SoQuyen || 0) > 0);
+    list = list.filter((b) => (b.soQuyen || 0) > 0);
   } else if (stockFilter.value === "out") {
-    list = list.filter((b) => (b.SoQuyen || 0) <= 0);
+    list = list.filter((b) => (b.soQuyen || 0) <= 0);
   }
 
   if (sortBy.value === "name-asc") {
-    list.sort((a, b) => (a.TenSach || "").localeCompare(b.TenSach || "", "vi"));
+    list.sort((a, b) => (a.tenSach || "").localeCompare(b.tenSach || "", "vi"));
   } else if (sortBy.value === "stock-asc") {
-    list.sort((a, b) => (a.SoQuyen || 0) - (b.SoQuyen || 0));
+    list.sort((a, b) => (a.soQuyen || 0) - (b.soQuyen || 0));
   } else if (sortBy.value === "price-desc") {
-    list.sort((a, b) => (b.DonGia || 0) - (a.DonGia || 0));
+    list.sort((a, b) => (b.donGia || 0) - (a.donGia || 0));
   }
 
   return list;
@@ -88,7 +88,7 @@ const filteredBooks = computed(() => {
 const deleteBook = async (id, tenSach) => {
   if (confirm(`Bạn có chắc chắn muốn xóa sách "${tenSach}" không?`)) {
     try {
-      await axios.delete(`http://localhost:3000/api/sach/${id}`);
+      await axios.delete(`http://localhost:3000/api/v1/sach/${id}`);
       toast.success(`Đã xóa sách "${tenSach}".`);
       retrieveBooks();
     } catch (error) {
@@ -215,33 +215,33 @@ onMounted(() => {
               <td class="ps-4">
                 <div class="d-flex align-items-center">
                   <img
-                    :src="getBookImageUrl(book.HinhAnh)"
+                    :src="getBookImageUrl(book.hinhAnh)"
                     class="rounded border me-3 object-fit-cover"
                     width="44"
                     height="62"
-                    :alt="book.TenSach"
+                    :alt="book.tenSach"
                     @error="handleBookImageError"
                   />
                   <div>
-                    <div class="fw-semibold text-dark">{{ book.TenSach }}</div>
-                    <small class="text-muted">{{ book.TacGia || "Chưa rõ tác giả" }}</small>
+                    <div class="fw-semibold text-dark">{{ book.tenSach }}</div>
+                    <small class="text-muted">{{ book.tacGia || "Chưa rõ tác giả" }}</small>
                   </div>
                 </div>
               </td>
-              <td><span class="status-badge status-neutral">{{ book.MaSach }}</span></td>
+              <td><span class="status-badge status-neutral">{{ book.maSach }}</span></td>
               <td class="text-dark small fw-medium">
                 {{ resolvePublisherName(book, publishers) }}
               </td>
-              <td class="fw-semibold text-orange">{{ formatCurrency(book.DonGia) }}</td>
+              <td class="fw-semibold text-orange">{{ formatCurrency(book.donGia) }}</td>
               <td>
                 <span
                   class="status-badge"
-                  :class="book.SoQuyen > 0 ? 'status-returned' : 'status-rejected'"
+                  :class="book.soQuyen > 0 ? 'status-returned' : 'status-rejected'"
                 >
-                  {{ book.SoQuyen > 0 ? `${book.SoQuyen} quyển` : "Hết hàng" }}
+                  {{ book.soQuyen > 0 ? `${book.soQuyen} quyển` : "Hết hàng" }}
                 </span>
               </td>
-              <td class="text-muted">{{ book.NamXuatBan || "---" }}</td>
+              <td class="text-muted">{{ book.namXuatBan || "---" }}</td>
               <td class="text-center">
                 <div class="d-inline-flex gap-1">
                   <button
@@ -260,7 +260,7 @@ onMounted(() => {
                   </button>
                   <button
                     class="btn btn-sm btn-outline-delete"
-                    @click="deleteBook(book._id, book.TenSach)"
+                    @click="deleteBook(book._id, book.tenSach)"
                     title="Xóa sách"
                   >
                     <i class="fas fa-trash-alt"></i>

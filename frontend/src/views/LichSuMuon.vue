@@ -21,40 +21,47 @@ const searchText = ref("");
 const statusFilter = ref("ALL");
 
 const getImageUrl = (bookDetail) => {
-  if (bookDetail.ThongTinSach && bookDetail.ThongTinSach.HinhAnh) {
-    return getBookImageUrl(bookDetail.ThongTinSach.HinhAnh);
+  const info = bookDetail.thongTinSach || bookDetail.ThongTinSach;
+  if (info && (info.hinhAnh || info.HinhAnh)) {
+    return getBookImageUrl(info.hinhAnh || info.HinhAnh);
   }
   return getBookImageUrl("");
 };
 
 const getTotalBooks = (req) => {
-  return (req.DanhSachSach || []).reduce((sum, item) => sum + (Number(item.SoLuong) || 1), 0);
+  return (req.danhSachSach || req.DanhSachSach || []).reduce(
+    (sum, item) => sum + (Number(item.soLuong ?? item.SoLuong) || 1),
+    0
+  );
 };
 
 const statusCounts = computed(() => {
   const counts = { DangCho: 0, DaDuyet: 0, DaTra: 0, TuChoi: 0 };
   for (const r of requests.value) {
-    if (r.TrangThai === "ChoDuyet" || r.TrangThai === "DangCho") counts.DangCho++;
-    else if (counts[r.TrangThai] !== undefined) counts[r.TrangThai]++;
+    const st = r.trangThai || r.TrangThai;
+    if (st === "ChoDuyet" || st === "DangCho") counts.DangCho++;
+    else if (counts[st] !== undefined) counts[st]++;
   }
   return counts;
 });
 
 const filteredRequests = computed(() => {
   return requests.value.filter((req) => {
+    const st = req.trangThai || req.TrangThai;
     const matchStatus =
       statusFilter.value === "ALL" ||
-      req.TrangThai === statusFilter.value ||
-      (statusFilter.value === "DangCho" && req.TrangThai === "ChoDuyet");
+      st === statusFilter.value ||
+      (statusFilter.value === "DangCho" && st === "ChoDuyet");
     if (!matchStatus) return false;
 
     if (!searchText.value.trim()) return true;
     const kw = searchText.value.toLowerCase().trim();
-    return (req.DanhSachSach || []).some(
-      (item) =>
-        (item.ThongTinSach?.TenSach || item.TenSach || "").toLowerCase().includes(kw) ||
-        (item.MaSach || "").toLowerCase().includes(kw)
-    );
+    return (req.danhSachSach || req.DanhSachSach || []).some((item) => {
+      const info = item.thongTinSach || item.ThongTinSach;
+      const tenSach = info?.tenSach || info?.TenSach || item.tenSach || item.TenSach || "";
+      const maSach = item.maSach || item.MaSach || "";
+      return tenSach.toLowerCase().includes(kw) || maSach.toLowerCase().includes(kw);
+    });
   });
 });
 
@@ -77,7 +84,7 @@ const fetchHistory = async (showNotice = false) => {
   isLoading.value = true;
   try {
     const response = await axios.get(
-      `http://localhost:3000/api/yeucaumuonsach/history/${maDocGia}`
+      `http://localhost:3000/api/v1/yeucaumuonsach/history/${maDocGia}`
     );
     requests.value = response.data;
     if (showNotice) {
@@ -193,36 +200,36 @@ onMounted(() => {
               <i class="fas fa-file-alt text-navy me-2"></i>Phiếu mượn #{{ filteredRequests.length - index }}
             </div>
             <div class="small text-muted mt-1">
-              <span><i class="far fa-clock me-1"></i>Ngày tạo: {{ formatDateTime(req.NgayYeuCau) }}</span>
-              <span v-if="req.NgayHenTra" class="ms-3">
+              <span><i class="far fa-clock me-1"></i>Ngày tạo: {{ formatDateTime(req.ngayYeuCau || req.NgayYeuCau) }}</span>
+              <span v-if="req.ngayHenTra || req.NgayHenTra" class="ms-3">
                 <i class="far fa-calendar-check me-1"></i>Hẹn trả:
                 <strong :class="isOverdueBorrow(req) ? 'text-danger' : 'text-dark'">
-                  {{ formatDate(req.NgayHenTra) }}
+                  {{ formatDate(req.ngayHenTra || req.NgayHenTra) }}
                 </strong>
               </span>
             </div>
           </div>
-          <span :class="getBorrowStatusInfo(req.TrangThai, req).badgeClass">
-            <i :class="getBorrowStatusInfo(req.TrangThai, req).icon"></i>
-            {{ getBorrowStatusInfo(req.TrangThai, req).text }}
+          <span :class="getBorrowStatusInfo(req.trangThai || req.TrangThai, req).badgeClass">
+            <i :class="getBorrowStatusInfo(req.trangThai || req.TrangThai, req).icon"></i>
+            {{ getBorrowStatusInfo(req.trangThai || req.TrangThai, req).text }}
           </span>
         </div>
 
         <div class="px-3 py-2 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2 small">
           <span class="text-muted">
             <i class="fas fa-info-circle me-1 text-navy"></i>
-            {{ getBorrowStatusInfo(req.TrangThai, req).description }}
+            {{ getBorrowStatusInfo(req.trangThai || req.TrangThai, req).description }}
           </span>
-          <div class="d-flex align-items-center gap-2" v-if="req.TrangThai !== 'TuChoi'">
-            <span :class="getBorrowStatusInfo(req.TrangThai, req).step >= 1 ? 'text-navy fw-semibold' : 'text-muted'">
+          <div class="d-flex align-items-center gap-2" v-if="(req.trangThai || req.TrangThai) !== 'TuChoi'">
+            <span :class="getBorrowStatusInfo(req.trangThai || req.TrangThai, req).step >= 1 ? 'text-navy fw-semibold' : 'text-muted'">
               1. Chờ duyệt
             </span>
             <span class="text-muted">→</span>
-            <span :class="getBorrowStatusInfo(req.TrangThai, req).step >= 2 ? 'text-navy fw-semibold' : 'text-muted'">
+            <span :class="getBorrowStatusInfo(req.trangThai || req.TrangThai, req).step >= 2 ? 'text-navy fw-semibold' : 'text-muted'">
               2. Đang mượn
             </span>
             <span class="text-muted">→</span>
-            <span :class="getBorrowStatusInfo(req.TrangThai, req).step >= 3 ? 'text-success fw-semibold' : 'text-muted'">
+            <span :class="getBorrowStatusInfo(req.trangThai || req.TrangThai, req).step >= 3 ? 'text-success fw-semibold' : 'text-muted'">
               3. Đã trả
             </span>
           </div>
@@ -239,7 +246,7 @@ onMounted(() => {
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(item, idx) in req.DanhSachSach" :key="idx">
+                <tr v-for="(item, idx) in (req.danhSachSach || req.DanhSachSach)" :key="idx">
                   <td class="ps-4">
                     <div class="d-flex align-items-center">
                       <img
@@ -252,18 +259,18 @@ onMounted(() => {
                       />
                       <div>
                         <div class="fw-semibold text-dark">
-                          {{ item.ThongTinSach?.TenSach || item.TenSach || "Sách không tồn tại" }}
+                          {{ item.thongTinSach?.tenSach || item.ThongTinSach?.TenSach || item.tenSach || item.TenSach || "Sách không tồn tại" }}
                         </div>
-                        <small class="text-muted d-block" v-if="item.ThongTinSach?.TacGia">
-                          Tác giả: {{ item.ThongTinSach.TacGia }}
+                        <small class="text-muted d-block" v-if="item.thongTinSach?.tacGia || item.ThongTinSach?.TacGia">
+                          Tác giả: {{ item.thongTinSach?.tacGia || item.ThongTinSach?.TacGia }}
                         </small>
-                        <small class="text-muted">Mã sách: {{ item.MaSach }}</small>
+                        <small class="text-muted">Mã sách: {{ item.maSach || item.MaSach }}</small>
                       </div>
                     </div>
                   </td>
-                  <td class="text-center fw-semibold">{{ item.SoLuong || 1 }}</td>
+                  <td class="text-center fw-semibold">{{ item.soLuong ?? item.SoLuong ?? 1 }}</td>
                   <td class="text-end pe-4 text-orange fw-semibold">
-                    {{ formatCurrency(item.ThongTinSach?.DonGia) }}
+                    {{ formatCurrency(item.thongTinSach?.donGia ?? item.ThongTinSach?.DonGia) }}
                   </td>
                 </tr>
               </tbody>
