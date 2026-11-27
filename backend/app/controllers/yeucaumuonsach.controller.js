@@ -29,11 +29,11 @@ export const updateStatus = async (req, res, next) => {
     const document = await YeuCauMuonSachService.updateStatus(id, TrangThai);
 
     if (!document) {
-      return next(new Error("Không tìm thấy yêu cầu"));
+      return next({ statusCode: 404, message: "Không tìm thấy yêu cầu" });
     }
     return res.send({ message: "Cập nhật trạng thái thành công", document });
   } catch (error) {
-    return next(new Error(`Lỗi cập nhật: ${error.message}`));
+    return next(error);
   }
 };
 
