@@ -192,6 +192,8 @@ export const responseEnvelopeMiddleware = (req, res, next) => {
         message = body.message;
         if ("document" in body && Object.keys(body).length === 2) {
           payloadData = body.document;
+        } else if ("data" in body && Object.keys(body).length === 2) {
+          payloadData = body.data;
         } else if (!("token" in body) && !("user" in body)) {
           const { message: _omit, ...rest } = body;
           payloadData = Object.keys(rest).length > 0 ? rest : null;

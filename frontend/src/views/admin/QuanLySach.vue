@@ -11,6 +11,7 @@ import {
   resolvePublisherName,
 } from "@/utils/formatters";
 import { toast } from "@/utils/toast";
+import ThongKeService from "@/services/thongke.service";
 
 const router = useRouter();
 const books = ref([]);
@@ -20,6 +21,20 @@ const selectedPublisher = ref("");
 const stockFilter = ref("all");
 const sortBy = ref("default");
 const isLoading = ref(true);
+const isExporting = ref(false);
+
+const exportBooks = async (format) => {
+  isExporting.value = true;
+  try {
+    await ThongKeService.downloadReport("sach", format);
+    toast.success(`Đã xuất danh mục sách (${format.toUpperCase()}).`);
+  } catch (error) {
+    console.error("Lỗi xuất báo cáo sách:", error);
+    toast.error("Không thể xuất báo cáo sách.");
+  } finally {
+    isExporting.value = false;
+  }
+};
 
 const retrieveBooks = async () => {
   isLoading.value = true;
@@ -128,9 +143,17 @@ onMounted(() => {
           </h3>
           <p class="text-muted mb-0 small">Theo dõi tồn kho, nhà xuất bản và cập nhật thông tin sách.</p>
         </div>
-        <router-link to="/sach/them" class="btn btn-navy btn-sm">
-          <i class="fas fa-plus me-1"></i> Thêm Sách Mới
-        </router-link>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-outline-navy btn-sm" @click="exportBooks('xlsx')" :disabled="isExporting">
+            <i class="fas fa-file-excel me-1"></i> Xuất Excel
+          </button>
+          <button class="btn btn-subtle btn-sm" @click="exportBooks('csv')" :disabled="isExporting">
+            <i class="fas fa-file-csv me-1"></i> Xuất CSV
+          </button>
+          <router-link to="/sach/them" class="btn btn-navy btn-sm">
+            <i class="fas fa-plus me-1"></i> Thêm Sách Mới
+          </router-link>
+        </div>
       </div>
 
       <div class="row g-3 mb-3">

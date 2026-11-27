@@ -8,6 +8,7 @@ import nhaXuatBanRouter from "./app/routes/nhaxuatban.route.js";
 import sachRouter from "./app/routes/sach.route.js";
 import authRouter from "./app/routes/auth.route.js";
 import yeuCauMuonSachRouter from "./app/routes/yeucaumuonsach.route.js";
+import thongKeRouter from "./app/routes/thongke.route.js";
 import {
   normalizeRequestPayload,
   responseEnvelopeMiddleware,
@@ -31,6 +32,7 @@ apiRouter.use("/nhaxuatban", nhaXuatBanRouter);
 apiRouter.use("/sach", sachRouter);
 apiRouter.use("/yeucaumuonsach", yeuCauMuonSachRouter);
 apiRouter.use("/auth", authRouter);
+apiRouter.use("/thongke", thongKeRouter);
 
 // Route cơ bản
 app.get("/", (req, res) => {

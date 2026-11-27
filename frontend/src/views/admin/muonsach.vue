@@ -10,9 +10,37 @@
             Xem thông tin độc giả, duyệt yêu cầu mượn sách và xác nhận trả sách.
           </p>
         </div>
-        <button class="btn btn-subtle btn-sm" @click="fetchAllData(true)">
-          <i class="fas fa-sync-alt me-1"></i> Làm mới
-        </button>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-outline-navy btn-sm" @click="exportReport('xlsx')" :disabled="isExporting">
+            <i class="fas fa-file-excel me-1"></i> Xuất Excel
+          </button>
+          <button class="btn btn-subtle btn-sm" @click="exportReport('csv')" :disabled="isExporting">
+            <i class="fas fa-file-csv me-1"></i> Xuất CSV
+          </button>
+          <button class="btn btn-subtle btn-sm" @click="fetchAllData(true)">
+            <i class="fas fa-sync-alt me-1"></i> Làm mới
+          </button>
+        </div>
+      </div>
+
+      <div v-if="overviewStats" class="row g-2 mb-3">
+        <div class="col-md-4">
+          <div class="p-2 px-3 rounded bg-white border d-flex justify-content-between align-items-center small">
+            <span class="text-muted">Phiếu đang quá hạn:</span>
+            <strong class="text-danger">{{ overviewStats.summary?.overdueCount || 0 }} ({{ overviewStats.summary?.overdueRate || 0 }}%)</strong>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="p-2 px-3 rounded bg-white border small text-truncate">
+            <span class="text-muted me-2">Top sách mượn nhiều:</span>
+            <span v-if="overviewStats.topBorrowedBooks?.length">
+              <span v-for="(item, i) in overviewStats.topBorrowedBooks.slice(0, 3)" :key="item.maSach" class="me-3">
+                <strong>#{{ i + 1 }} {{ item.tenSach || item.maSach }}</strong> ({{ item.totalBorrowed }} quyển)
+              </span>
+            </span>
+            <span v-else class="text-muted">Chưa có dữ liệu</span>
+          </div>
+        </div>
       </div>
 
       <div class="row g-3 mb-3">
@@ -220,26 +248,31 @@ import {
   getBorrowStatusInfo,
 } from "@/utils/formatters";
 import { toast } from "@/utils/toast";
+import ThongKeService from "@/services/thongke.service";
 
 const requests = ref([]);
 const readers = ref([]);
 const books = ref([]);
+const overviewStats = ref(null);
 const selectedRequest = ref(null);
 const isLoading = ref(true);
+const isExporting = ref(false);
 const searchText = ref("");
 const statusFilter = ref("ALL");
 
 const fetchAllData = async (showNotice = false) => {
   isLoading.value = true;
   try {
-    const [reqRes, readerRes, bookRes] = await Promise.all([
+    const [reqRes, readerRes, bookRes, statsData] = await Promise.all([
       axios.get("http://localhost:3000/api/v1/yeucaumuonsach"),
       axios.get("http://localhost:3000/api/v1/docgia").catch(() => ({ data: [] })),
       axios.get("http://localhost:3000/api/v1/sach").catch(() => ({ data: [] })),
+      ThongKeService.getOverview().catch(() => null),
     ]);
     requests.value = reqRes.data;
     readers.value = readerRes.data;
     books.value = bookRes.data;
+    overviewStats.value = statsData;
     if (showNotice) {
       toast.info("Đã làm mới danh sách phiếu mượn.");
     }
@@ -248,6 +281,19 @@ const fetchAllData = async (showNotice = false) => {
     toast.error("Không thể tải danh sách yêu cầu mượn sách.");
   } finally {
     isLoading.value = false;
+  }
+};
+
+const exportReport = async (format) => {
+  isExporting.value = true;
+  try {
+    await ThongKeService.downloadReport("muonsach", format);
+    toast.success(`Đã xuất báo cáo mượn trả (${format.toUpperCase()}).`);
+  } catch (error) {
+    console.error("Lỗi xuất báo cáo:", error);
+    toast.error("Không thể xuất báo cáo.");
+  } finally {
+    isExporting.value = false;
   }
 };
 
