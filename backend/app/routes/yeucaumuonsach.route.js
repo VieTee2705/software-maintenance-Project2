@@ -5,6 +5,11 @@ import {
   requireRole,
   requireSelfOrRole,
 } from "../middleware/auth.middleware.js";
+import { validateBody } from "../middleware/validate.middleware.js";
+import {
+  validateBorrowRequestCreate,
+  validateBorrowStatusUpdate,
+} from "../validators/schemas.validator.js";
 
 const router = express.Router();
 
@@ -18,6 +23,7 @@ router
   .post(
     verifyToken,
     requireRole("docgia"),
+    validateBody(validateBorrowRequestCreate),
     yeuCauMuonSachController.create
   );
 
@@ -34,6 +40,7 @@ router
   .put(
     verifyToken,
     requireRole("admin", "nhanvien"),
+    validateBody(validateBorrowStatusUpdate),
     yeuCauMuonSachController.updateStatus
   );
 

@@ -13,6 +13,11 @@ const docGiaSchema = new mongoose.Schema(
     diaChi: { type: String },
     dienThoai: { type: String },
     email: { type: String, required: true, unique: true },
+    gioiTinh: {
+      type: String,
+      enum: ["Nam", "Nu", "Nữ", "Khac"],
+      default: "Nam",
+    },
     ngaySinh: { type: Date, required: true, default: Date.now },
   },
   {

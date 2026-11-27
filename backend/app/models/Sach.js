@@ -14,6 +14,7 @@ const SachSchema = new mongoose.Schema(
     MaNXB: { type: String, required: true },
     TacGia: { type: String, required: true },
     HinhAnh: { type: String, required: false },
+    MoTa: { type: String, default: "" },
   },
   {
     timestamps: true, // Tự động thêm createdAt, updatedAt

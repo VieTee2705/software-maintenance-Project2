@@ -14,7 +14,37 @@ const VALID_TRANSITIONS = {
 
 class YeuCauMuonSachService {
   async create(data) {
-    const newYeuCau = new YeuCauMuonSach(data);
+    const danhSachSach = Array.isArray(data?.DanhSachSach)
+      ? data.DanhSachSach
+      : [];
+    const bookQuantities = this._aggregateBookQuantities(danhSachSach);
+
+    let totalRequested = 0;
+    for (const [maSach, qty] of bookQuantities.entries()) {
+      totalRequested += qty;
+      const book = await Sach.findOne({ MaSach: maSach });
+      if (!book) {
+        throw new ApiError(404, `Không tìm thấy sách có mã '${maSach}'`);
+      }
+      if (book.SoQuyen < qty) {
+        throw new ApiError(
+          400,
+          `Sách "${book.TenSach}" (${maSach}) chỉ còn ${book.SoQuyen} quyển, không đủ cho yêu cầu (${qty})`
+        );
+      }
+    }
+
+    if (totalRequested > 3) {
+      throw new ApiError(
+        400,
+        `Tổng số lượng sách mượn (${totalRequested}) vượt quá tối đa 3 quyển`
+      );
+    }
+
+    const newYeuCau = new YeuCauMuonSach({
+      ...data,
+      TrangThai: "DangCho",
+    });
     return await newYeuCau.save();
   }
 

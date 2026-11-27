@@ -24,6 +24,8 @@ const YeuCauMuonSachSchema = new mongoose.Schema(
     DanhSachSach: [ChiTietSachSchema],
     NgayYeuCau: { type: Date, default: Date.now },
     NgayHenTra: { type: Date },
+    NgayTraThucTe: { type: Date },
+    GhiChu: { type: String, default: "" },
     TrangThai: {
       type: String,
       enum: ["DangCho", "DaDuyet", "DaTra", "TuChoi"],
