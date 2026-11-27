@@ -26,9 +26,11 @@ export const create = async (req, res, next) => {
 
     // 4. Gọi Service để lưu vào DB
     const document = await SachService.create(bookData);
-    return res.send(document);
+    return res.status(201).send(document);
   } catch (error) {
-    // Console log lỗi ra để dễ debug nếu có sự cố
+    if (error instanceof ApiError) {
+      return next(error);
+    }
     console.error("Lỗi tạo sách:", error);
     return next(new ApiError(500, "Đã xảy ra lỗi khi tạo sách"));
   }

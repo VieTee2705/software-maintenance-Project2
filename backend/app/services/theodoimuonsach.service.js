@@ -29,8 +29,8 @@ class TheoDoiMuonSachService {
      */
     async find(filter) {
         return await TheoDoiMuonSach.find(filter)
-            .populate('MaDocGia', 'tenDocGia maDocGia') // Lấy tenDocGia, maDocGia từ model DocGia
-            .populate('MaSach', 'TenSach MaSach');      // Lấy TenSach, MaSach từ model Sach
+            .populate('ThongTinDocGia', 'hoLot tenDocGia maDocGia email -_id')
+            .populate('ThongTinSach', 'TenSach MaSach TacGia -_id');
     }
 
     /**
@@ -40,8 +40,8 @@ class TheoDoiMuonSachService {
      */
     async findById(id) {
         return await TheoDoiMuonSach.findById(id)
-            .populate('MaDocGia')
-            .populate('MaSach');
+            .populate('ThongTinDocGia', 'hoLot tenDocGia maDocGia email -_id')
+            .populate('ThongTinSach', 'TenSach MaSach TacGia -_id');
     }
 
     /**
