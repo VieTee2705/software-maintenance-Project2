@@ -20,7 +20,10 @@ import { openApiSpec, renderSwaggerHtml } from "./app/docs/openapi.js";
 const app = express();
 
 // --- Cấu hình Middleware ---
-app.use(cors());
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(",").map((s) => s.trim()).filter(Boolean)
+  : true;
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json());
 app.use(httpRequestLogger);
 app.use("/uploads", express.static("public/uploads"));
