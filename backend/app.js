@@ -6,7 +6,6 @@ import nhanVienRouter from "./app/routes/nhanvien.route.js";
 import docGiaRouter from "./app/routes/docgia.route.js";
 import nhaXuatBanRouter from "./app/routes/nhaxuatban.route.js";
 import sachRouter from "./app/routes/sach.route.js";
-import muonSachRouter from "./app/routes/theodoimuonsach.route.js";
 import authRouter from "./app/routes/auth.route.js";
 import yeuCauMuonSachRouter from "./app/routes/yeucaumuonsach.route.js";
 import {
@@ -32,7 +31,6 @@ apiRouter.use("/nhaxuatban", nhaXuatBanRouter);
 apiRouter.use("/sach", sachRouter);
 apiRouter.use("/yeucaumuonsach", yeuCauMuonSachRouter);
 apiRouter.use("/auth", authRouter);
-apiRouter.use("/muonsach", muonSachRouter);
 
 // Route cơ bản
 app.get("/", (req, res) => {

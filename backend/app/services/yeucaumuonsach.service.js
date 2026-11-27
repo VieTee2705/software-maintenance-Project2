@@ -1,8 +1,8 @@
 // services/yeucaumuonsach.service.js
 import mongoose from "mongoose";
-import YeuCauMuonSach from "../models/YeuCauMuonSach.js";
 import Sach from "../models/Sach.js";
 import ApiError from "../api-error.js";
+import YeuCauMuonSachRepository from "../repositories/yeucaumuonsach.repository.js";
 
 const VALID_TRANSITIONS = {
   DangCho: ["DaDuyet", "TuChoi"],
@@ -41,18 +41,14 @@ class YeuCauMuonSachService {
       );
     }
 
-    const newYeuCau = new YeuCauMuonSach({
+    return await YeuCauMuonSachRepository.create({
       ...data,
       TrangThai: "DangCho",
     });
-    return await newYeuCau.save();
   }
 
   async findAll() {
-    return await YeuCauMuonSach.find()
-      .populate("ThongTinDocGia")
-      .populate("DanhSachSach.ThongTinSach")
-      .sort({ NgayYeuCau: -1 });
+    return await YeuCauMuonSachRepository.findAllPopulated();
   }
 
   _aggregateBookQuantities(danhSachSach = []) {
@@ -125,7 +121,7 @@ class YeuCauMuonSachService {
       );
     }
 
-    const request = await YeuCauMuonSach.findById(id);
+    const request = await YeuCauMuonSachRepository.findById(id);
     if (!request) {
       throw new ApiError(404, "Không tìm thấy yêu cầu mượn sách");
     }
@@ -146,10 +142,10 @@ class YeuCauMuonSachService {
         throw new ApiError(400, "Phiếu mượn không có đầu sách nào để duyệt");
       }
       const decremented = await this._decrementStockAtomically(bookQuantities);
-      const updatedRequest = await YeuCauMuonSach.findOneAndUpdate(
-        { _id: id, TrangThai: currentStatus },
-        { TrangThai: "DaDuyet" },
-        { new: true }
+      const updatedRequest = await YeuCauMuonSachRepository.transitionStatus(
+        id,
+        currentStatus,
+        { TrangThai: "DaDuyet" }
       );
       if (!updatedRequest) {
         await this._rollbackStock(decremented);
@@ -159,10 +155,10 @@ class YeuCauMuonSachService {
     }
 
     if (trangThai === "DaTra") {
-      const updatedRequest = await YeuCauMuonSach.findOneAndUpdate(
-        { _id: id, TrangThai: "DaDuyet" },
-        { TrangThai: "DaTra" },
-        { new: true }
+      const updatedRequest = await YeuCauMuonSachRepository.transitionStatus(
+        id,
+        "DaDuyet",
+        { TrangThai: "DaTra", NgayTraThucTe: new Date() }
       );
       if (!updatedRequest) {
         throw new ApiError(409, "Phiếu mượn không còn ở trạng thái đang mượn");
@@ -171,10 +167,10 @@ class YeuCauMuonSachService {
       return updatedRequest;
     }
 
-    const updatedRequest = await YeuCauMuonSach.findOneAndUpdate(
-      { _id: id, TrangThai: currentStatus },
-      { TrangThai: "TuChoi" },
-      { new: true }
+    const updatedRequest = await YeuCauMuonSachRepository.transitionStatus(
+      id,
+      currentStatus,
+      { TrangThai: "TuChoi" }
     );
     if (!updatedRequest) {
       throw new ApiError(409, "Trạng thái phiếu mượn đã thay đổi trước đó");
@@ -183,12 +179,7 @@ class YeuCauMuonSachService {
   }
 
   async findByMaDocGia(maDocGia) {
-    return await YeuCauMuonSach.find({ MaDocGia: maDocGia })
-      .populate({
-        path: "DanhSachSach.ThongTinSach",
-        select: "TenSach HinhAnh DonGia TacGia",
-      })
-      .sort({ NgayYeuCau: -1 });
+    return await YeuCauMuonSachRepository.findByMaDocGia(maDocGia);
   }
 }
 
