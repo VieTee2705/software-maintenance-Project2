@@ -38,10 +38,10 @@ export const findAll = async (req, res, next) => {
   let documents = [];
 
   try {
-    const { TenSach } = req.query;
+    const keyword = req.query.TenSach || req.query.tenSach || req.query.q;
 
-    if (TenSach) {
-      documents = await SachService.findByTen(TenSach);
+    if (keyword) {
+      documents = await SachService.findByTenSach(keyword);
     } else {
       documents = await SachService.find({});
     }

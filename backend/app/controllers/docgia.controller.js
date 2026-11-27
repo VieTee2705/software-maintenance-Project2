@@ -40,7 +40,7 @@ export const create = async (req, res, next) => {
 export const findAll = async (req, res, next) => {
   let documents = [];
   try {
-    const { ten } = req.query; // Tìm theo tên
+    const ten = req.query.Ten || req.query.ten; // Hỗ trợ cả ?Ten= và ?ten=
     if (ten) {
       documents = await DocGiaService.findByTen(ten);
     } else {

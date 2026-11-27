@@ -39,11 +39,13 @@ class DocGiaService {
    * @param {string} ten Tên độc giả
    * @returns {Promise<Array>}
    */
-    async findByTen(ten) {
-      return await this.find({
-        tenDocGia: { $regex: new RegExp(ten), $options: "i" },
-      });
-    }
+  async findByTen(ten) {
+    const escaped = String(ten).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "i");
+    return await this.find({
+      $or: [{ tenDocGia: regex }, { hoLot: regex }, { maDocGia: regex }],
+    });
+  }
 
   /**
    * Tìm theo ID
