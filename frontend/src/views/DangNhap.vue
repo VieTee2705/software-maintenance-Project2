@@ -101,11 +101,14 @@ const handleLogin = async () => {
       password: password.value,
     });
 
-    const { user, role } = response.data;
+    const { user, role, token } = response.data;
 
     localStorage.setItem("user", JSON.stringify(user));
     localStorage.setItem("role", role);
     localStorage.setItem("isLoggedIn", "true");
+    if (token) {
+      localStorage.setItem("token", token);
+    }
     window.dispatchEvent(new Event("auth-updated"));
 
     const roleName =

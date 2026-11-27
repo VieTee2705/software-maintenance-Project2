@@ -2,38 +2,37 @@
 import DocGiaService from "../services/docgia.service.js";
 import DocGia from "../models/Docgia.js";
 import ApiError from "../api-error.js";
+import { signAccessToken } from "../middleware/auth.middleware.js";
 
 export const create2 = async (req, res, next) => {
+  if (
+    !req.body?.hoLot ||
+    !req.body?.tenDocGia ||
+    !req.body?.email ||
+    !req.body?.password
+  ) {
+    return next(
+      new ApiError(400, "hoLot, tenDocGia, email và password là bắt buộc")
+    );
+  }
   try {
-    // 1. Lấy dữ liệu
-    const data = req.body;
-
-    // 2. Gọi Service để xử lý logic tạo và lưu
-    const result = await DocGiaService.create(data);
-
-    // 3. Trả kết quả
-    res.send(result);
+    const result = await DocGiaService.create(req.body);
+    return res.status(201).send(result);
   } catch (error) {
-    // Xử lý lỗi từ Service ném ra
-    console.log(error);
-    res.status(500).send({ message: "Lỗi đăng ký: " + error.message });
-
-    // Hoặc nếu dùng middleware xử lý lỗi:
-    // return next(new ApiError(500, "Lỗi đăng ký"));
+    if (error instanceof ApiError) return next(error);
+    return next(new ApiError(500, "Lỗi đăng ký: " + error.message));
   }
 };
 
 export const create = async (req, res, next) => {
-  // Dựa theo model của bạn (Docia.js)
   if (!req.body?.maDocGia || !req.body?.tenDocGia || !req.body?.email) {
     return next(new ApiError(400, "maDocGia, tenDocGia, và email là bắt buộc"));
   }
   try {
-    // Service sẽ tự động upsert
     const document = await DocGiaService.create(req.body);
-    return res.send(document);
+    return res.status(201).send(document);
   } catch (error) {
-    return next(error); // Chuyển lỗi cho middleware
+    return next(error);
   }
 };
 
@@ -108,31 +107,36 @@ export const deleteAll = async (_req, res, next) => {
   }
 };
 
-export const login = async (req, res) => {
+export const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, maDocGia, password } = req.body || {};
+    const identifier = email || maDocGia;
+    if (!identifier || !password) {
+      return next(new ApiError(400, "Vui lòng nhập email/mã độc giả và mật khẩu"));
+    }
 
-    // 1. Tìm độc giả theo email
-    const docGia = await DocGia.findOne({ email: email });
+    const docGia = await DocGia.findOne({
+      $or: [{ email: identifier }, { maDocGia: identifier }],
+    });
 
-    // 2. Kiểm tra xem có tìm thấy không
     if (!docGia) {
-      return res.status(404).send({ message: "Email không tồn tại!" });
+      return next(new ApiError(404, "Tài khoản độc giả không tồn tại!"));
     }
 
-    // 3. So sánh password (dạng văn bản thô như bạn yêu cầu)
-    if (password !== docGia.password) {
-      return res.status(401).send({ message: "Sai mật khẩu!" });
+    const isMatch = await docGia.comparePassword(password);
+    if (!isMatch) {
+      return next(new ApiError(401, "Sai mật khẩu!"));
     }
 
-    // 4. Nếu đúng hết, trả về thông tin độc giả (trừ password ra cho bảo mật chút)
-    // Convert sang object thuần để xóa field password
     const info = docGia.toObject();
-    delete info.password;
+    const token = signAccessToken({
+      id: String(docGia._id),
+      maDocGia: docGia.maDocGia,
+      role: "docgia",
+    });
 
-    res.send(info);
+    return res.send({ user: info, role: "docgia", token });
   } catch (error) {
-    console.log(error);
-    res.status(500).send({ message: "Lỗi đăng nhập: " + error.message });
+    return next(new ApiError(500, "Lỗi đăng nhập: " + error.message));
   }
 };

@@ -1,8 +1,7 @@
 // app/controllers/nhanvien.controller.js
 import NhanVienService from "../services/nhanvien.service.js";
 import ApiError from "../api-error.js";
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import { signAccessToken } from "../middleware/auth.middleware.js";
 
 // Controller cho Đăng ký (Create)
 export const create = async (req, res, next) => {
@@ -36,22 +35,22 @@ export const login = async (req, res, next) => {
     }
 
     // So sánh mật khẩu
-    const isMatch = await bcrypt.compare(Password, user.Password);
+    const isMatch = await user.comparePassword(Password);
     if (!isMatch) {
       return next(new ApiError(401, "Sai mật khẩu"));
     }
 
     // Tạo JWT Token
-    // Cần định nghĩa SECRET_KEY trong file .env
-    const token = jwt.sign(
-      { id: user._id, MSNV: user.MSNV, Chucvu: user.Chucvu },
-      process.env.JWT_SECRET || "your-secret-key", // Thay thế bằng biến môi trường
-      { expiresIn: "1h" }
-    );
+    const token = signAccessToken({
+      id: String(user._id),
+      MSNV: user.MSNV,
+      Chucvu: user.Chucvu,
+      role: user.Chucvu,
+    });
 
     // Đăng nhập thành công, không trả mật khẩu
-    user.Password = undefined;
-    return res.send({ user, token });
+    const safeUser = user.toObject();
+    return res.send({ user: safeUser, role: user.Chucvu, token });
   } catch (error) {
     return next(error);
   }

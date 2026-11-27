@@ -1,28 +1,37 @@
 // app/services/docgia.service.js
-import DocGia from "../models/Docgia.js"; // Tên file là Docia.js
+import DocGia from "../models/Docgia.js";
+import ApiError from "../api-error.js";
 
 class DocGiaService {
-  // Hàm này chỉ chuyên tạo mới
+  // Tạo mới độc giả (mã hóa password qua pre('save') và không trả về password)
   async create(payload) {
-    // Tự sinh mã tại đây (hoặc truyền từ controller vào cũng được)
-    const maDocGia = "DG" + Date.now();
+    const maDocGia = payload.maDocGia || "DG" + Date.now();
 
     const docGiaData = {
       ...payload,
-      maDocGia: maDocGia,
+      maDocGia,
     };
 
-    const docGia = new DocGia(docGiaData);
-
     try {
-      return await docGia.save();
-    } catch (error) {
-      // Xử lý lỗi trùng lặp (ví dụ email đã tồn tại)
-      if (error.code === 11000) {
-        // Bạn có thể throw error để controller bắt
-        throw new Error(`Email hoặc thông tin duy nhất đã tồn tại.`);
+      const existing = await DocGia.findOne({
+        $or: [{ maDocGia }, { email: payload.email }],
+      });
+      if (existing) {
+        throw new ApiError(409, "Mã độc giả hoặc email đã tồn tại.");
       }
-      throw error;
+
+      const docGia = new DocGia(docGiaData);
+      const saved = await docGia.save();
+      return saved.toObject();
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      if (error.code === 11000) {
+        throw new ApiError(409, "Email hoặc mã độc giả đã tồn tại.");
+      }
+      if (error.name === "ValidationError") {
+        throw new ApiError(400, error.message);
+      }
+      throw new ApiError(500, "Lỗi khi tạo độc giả: " + error.message);
     }
   }
   /**
@@ -31,7 +40,7 @@ class DocGiaService {
    * @returns {Promise<Array>}
    */
   async find(filter) {
-    return await DocGia.find(filter);
+    return await DocGia.find(filter).select("-password");
   }
 
   /**
@@ -53,7 +62,7 @@ class DocGiaService {
    * @returns {Promise<object|null>}
    */
   async findById(id) {
-    return await DocGia.findById(id);
+    return await DocGia.findById(id).select("-password");
   }
 
   /**
@@ -62,7 +71,7 @@ class DocGiaService {
    * @returns {Promise<object|null>}
    */
   async findByMaDocGia(maDocGia) {
-    return await DocGia.findOne({ maDocGia });
+    return await DocGia.findOne({ maDocGia }).select("-password");
   }
 
   /**
@@ -72,14 +81,14 @@ class DocGiaService {
    * @returns {Promise<object|null>}
    */
   async update(id, payload) {
-    if (payload.maDocGia) {
-      // Không cho cập nhật mã
-      delete payload.maDocGia;
+    const safePayload = { ...payload };
+    if (safePayload.maDocGia) {
+      delete safePayload.maDocGia;
     }
-    return await DocGia.findByIdAndUpdate(id, payload, {
+    return await DocGia.findByIdAndUpdate(id, safePayload, {
       new: true,
       runValidators: true,
-    });
+    }).select("-password");
   }
 
   /**

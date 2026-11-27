@@ -1,18 +1,40 @@
 import express from "express";
 import * as yeuCauMuonSachController from "../controllers/yeucaumuonsach.controller.js";
+import {
+  verifyToken,
+  requireRole,
+  requireSelfOrRole,
+} from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-// Đường dẫn gốc: /api/yeu-cau-muon
 router
   .route("/")
-  .get(yeuCauMuonSachController.findAll) // Admin: Lấy danh sách yêu cầu
-  .post(yeuCauMuonSachController.create); // User: Gửi yêu cầu mượn sách
+  .get(
+    verifyToken,
+    requireRole("admin", "nhanvien"),
+    yeuCauMuonSachController.findAll
+  )
+  .post(
+    verifyToken,
+    requireRole("docgia"),
+    yeuCauMuonSachController.create
+  );
 
-// Đường dẫn có tham số ID: /api/yeu-cau-muon/:id
-router.route("/:id").put(yeuCauMuonSachController.updateStatus);
 router
   .route("/history/:maDocGia")
-  .get(yeuCauMuonSachController.getHistoryByUser);
+  .get(
+    verifyToken,
+    requireSelfOrRole("admin", "nhanvien"),
+    yeuCauMuonSachController.getHistoryByUser
+  );
+
+router
+  .route("/:id")
+  .put(
+    verifyToken,
+    requireRole("admin", "nhanvien"),
+    yeuCauMuonSachController.updateStatus
+  );
 
 export default router;
