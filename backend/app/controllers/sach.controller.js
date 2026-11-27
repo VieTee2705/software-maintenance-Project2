@@ -74,16 +74,26 @@ export const findOne = async (req, res, next) => {
 
 // Cập nhật thông tin sách
 export const update = async (req, res, next) => {
-  if (Object.keys(req.body).length === 0) {
+  const hasBody = req.body && Object.keys(req.body).length > 0;
+  if (!hasBody && !req.file) {
     return next(new ApiError(400, "Dữ liệu cập nhật không được để trống"));
   }
   try {
-    const document = await SachService.update(req.params.id, req.body);
+    const updateData = { ...(req.body || {}) };
+    if (req.file) {
+      updateData.HinhAnh = `/uploads/${req.file.filename}`;
+    }
+
+    const document = await SachService.update(req.params.id, updateData);
     if (!document) {
       return next(new ApiError(404, "Không tìm thấy sách"));
     }
-    return res.send({ message: "Sách đã được cập nhật thành công" });
+    return res.send({
+      message: "Sách đã được cập nhật thành công",
+      document,
+    });
   } catch (error) {
+    if (error instanceof ApiError) return next(error);
     return next(
       new ApiError(500, `Lỗi khi cập nhật sách với id=${req.params.id}`)
     );
