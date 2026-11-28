@@ -1,7 +1,7 @@
 import createApiClient from "./api.service";
 
 class SachService {
-  constructor(baseUrl = "/api/sach") {
+  constructor(baseUrl = "/api/v1/sach") {
     this.api = createApiClient(baseUrl);
   }
 

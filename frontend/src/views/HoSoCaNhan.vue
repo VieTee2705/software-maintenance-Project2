@@ -12,7 +12,7 @@ const isSaving = ref(false);
 const editForm = ref({
   hoLot: "",
   tenDocGia: "",
-  HoTenNV: "",
+  hoTenNV: "",
   dienThoai: "",
   diaChi: "",
   ngaySinh: "",
@@ -20,16 +20,17 @@ const editForm = ref({
 
 const fullName = computed(() => {
   if (!user.value) return "Khách";
-  return `${user.value.hoLot || ""} ${user.value.tenDocGia || user.value.HoTenNV || ""}`.trim();
+  return `${user.value.hoLot || ""} ${user.value.tenDocGia || user.value.hoTenNV || ""}`.trim();
 });
 
 const roleLabel = computed(() => {
-  if (user.value?.Chucvu === "admin") return "Quản trị viên";
-  if (user.value?.Chucvu === "nhanvien") return "Nhân viên thư viện";
+  const role = user.value?.chucVu || user.value?.Chucvu;
+  if (role === "admin") return "Quản trị viên";
+  if (role === "nhanvien") return "Nhân viên thư viện";
   return "Độc giả";
 });
 
-const isStaff = computed(() => Boolean(user.value?.MSNV));
+const isStaff = computed(() => Boolean(user.value?.msnv || user.value?.MSNV));
 
 onMounted(() => {
   const userStr = localStorage.getItem("user");
@@ -44,8 +45,8 @@ const openEditModal = () => {
   editForm.value = {
     hoLot: user.value.hoLot || "",
     tenDocGia: user.value.tenDocGia || "",
-    HoTenNV: user.value.HoTenNV || "",
-    dienThoai: user.value.dienThoai || user.value.SoDienThoai || "",
+    hoTenNV: user.value.hoTenNV || user.value.HoTenNV || "",
+    dienThoai: user.value.dienThoai || user.value.soDienThoai || user.value.SoDienThoai || "",
     diaChi: user.value.diaChi || user.value.Diachi || "",
     ngaySinh: user.value.ngaySinh ? String(user.value.ngaySinh).slice(0, 10) : "",
   };
@@ -57,11 +58,11 @@ const saveProfile = async () => {
   try {
     if (isStaff.value) {
       const payload = {
-        HoTenNV: editForm.value.HoTenNV,
-        SoDienThoai: editForm.value.dienThoai,
-        Diachi: editForm.value.diaChi,
+        hoTenNV: editForm.value.hoTenNV,
+        soDienThoai: editForm.value.dienThoai,
+        diaChi: editForm.value.diaChi,
       };
-      await axios.put(`http://localhost:3000/api/nhanvien/${user.value._id}`, payload);
+      await axios.put(`http://localhost:3000/api/v1/nhanvien/${user.value._id}`, payload);
       user.value = { ...user.value, ...payload };
     } else {
       const payload = {
@@ -71,7 +72,7 @@ const saveProfile = async () => {
         diaChi: editForm.value.diaChi,
         ngaySinh: editForm.value.ngaySinh || user.value.ngaySinh,
       };
-      await axios.put(`http://localhost:3000/api/docgia/${user.value._id}`, payload);
+      await axios.put(`http://localhost:3000/api/v1/docgia/${user.value._id}`, payload);
       user.value = { ...user.value, ...payload };
     }
 
@@ -127,7 +128,7 @@ const handleLogout = () => {
               <div class="d-flex justify-content-center gap-2 mt-2">
                 <span class="status-badge status-borrowed">{{ roleLabel }}</span>
                 <span class="status-badge status-neutral">
-                  {{ user.maDocGia ? `Mã ĐG: ${user.maDocGia}` : `MSNV: ${user.MSNV || "---"}` }}
+                  {{ user.maDocGia ? `Mã ĐG: ${user.maDocGia}` : `MSNV: ${user.msnv || user.MSNV || "---"}` }}
                 </span>
               </div>
             </div>
@@ -149,7 +150,7 @@ const handleLogout = () => {
                 <div class="p-3 bg-light rounded border h-100">
                   <small class="text-muted fw-semibold d-block mb-1">Số điện thoại</small>
                   <div class="fw-medium text-dark">
-                    {{ user.dienThoai || user.SoDienThoai || "Chưa cập nhật" }}
+                    {{ user.dienThoai || user.soDienThoai || user.SoDienThoai || "Chưa cập nhật" }}
                   </div>
                 </div>
               </div>
@@ -203,7 +204,7 @@ const handleLogout = () => {
             <div class="modal-body p-4">
               <div v-if="isStaff" class="mb-3">
                 <label class="form-label fw-semibold small">Họ tên nhân viên</label>
-                <input type="text" class="form-control" v-model="editForm.HoTenNV" required />
+                <input type="text" class="form-control" v-model="editForm.hoTenNV" required />
               </div>
               <div v-else class="row g-3 mb-3">
                 <div class="col-6">

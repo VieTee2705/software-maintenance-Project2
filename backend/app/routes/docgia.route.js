@@ -1,38 +1,32 @@
 import express from "express";
 import * as docgiaController from "../controllers/docgia.controller.js";
+import {
+  verifyToken,
+  requireRole,
+  requireSelfOrRole,
+} from "../middleware/auth.middleware.js";
+import { validateBody } from "../middleware/validate.middleware.js";
+import { validateReaderPayload } from "../validators/schemas.validator.js";
 
 const router = express.Router();
 
-// Định nghĩa các route cho Độc giả
+router.route("/login").post(docgiaController.login);
 
 router
   .route("/")
-  // Lấy tất cả độc giả (có thể tìm theo Tên)
-  // GET /api/docgia?Ten=...
-  .get(docgiaController.findAll)
-
-  // Tạo một độc giả mới
-  // POST /api/docgia
-  .post(docgiaController.create2)
-
-  // Xóa tất cả độc giả
-  // DELETE /api/docgia
-  .delete(docgiaController.deleteAll);
+  .get(verifyToken, requireRole("admin", "nhanvien"), docgiaController.findAll)
+  .post(validateBody((b) => validateReaderPayload(b, false)), docgiaController.create2)
+  .delete(verifyToken, requireRole("admin"), docgiaController.deleteAll);
 
 router
   .route("/:id")
-  // Lấy một độc giả bằng id
-  // GET /api/docgia/:id
-  .get(docgiaController.findOne)
-
-  // Cập nhật thông tin một độc giả
-  // PUT /api/docgia/:id
-  .put(docgiaController.update)
-
-  // Xóa một độc giả
-  // DELETE /api/docgia/:id
-  .delete(docgiaController.deleteOne);
-
-router.route("/login").post(docgiaController.login);
+  .get(verifyToken, requireSelfOrRole("admin", "nhanvien"), docgiaController.findOne)
+  .put(
+    verifyToken,
+    requireSelfOrRole("admin", "nhanvien"),
+    validateBody((b) => validateReaderPayload(b, true)),
+    docgiaController.update
+  )
+  .delete(verifyToken, requireRole("admin", "nhanvien"), docgiaController.deleteOne);
 
 export default router;

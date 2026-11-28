@@ -6,9 +6,11 @@
 .env
 *.env
 .env.*
+!.env.example
 
 # Bỏ qua các tệp log
 *.log
+/logs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

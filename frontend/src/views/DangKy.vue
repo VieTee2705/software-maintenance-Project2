@@ -22,7 +22,7 @@ const formData = reactive({
 const handleRegister = async () => {
   isSubmitting.value = true;
   try {
-    const response = await axios.post("http://localhost:3000/api/docgia", formData);
+    const response = await axios.post("http://localhost:3000/api/v1/docgia", formData);
     toast.success(`Đăng ký thành công! Mã độc giả của bạn: ${response.data.maDocGia}`);
     router.push("/dangnhap");
   } catch (error) {

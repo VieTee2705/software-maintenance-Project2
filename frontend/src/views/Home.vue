@@ -19,38 +19,38 @@ const isLoading = ref(true);
 const featuredFallback = [
   {
     _id: "BK01",
-    TenSach: "Tư duy phản biện",
-    TacGia: "Zoe McKey",
-    DonGia: 150000,
-    SoQuyen: 5,
-    HinhAnh: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=400",
+    tenSach: "Tư duy phản biện",
+    tacGia: "Zoe McKey",
+    donGia: 150000,
+    soQuyen: 5,
+    hinhAnh: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=400",
     thongTinNXB: { tenNXB: "NXB Trẻ" },
   },
   {
     _id: "BK02",
-    TenSach: "Đắc Nhân Tâm",
-    TacGia: "Dale Carnegie",
-    DonGia: 89000,
-    SoQuyen: 8,
-    HinhAnh: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400",
+    tenSach: "Đắc Nhân Tâm",
+    tacGia: "Dale Carnegie",
+    donGia: 89000,
+    soQuyen: 8,
+    hinhAnh: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400",
     thongTinNXB: { tenNXB: "NXB Tổng Hợp" },
   },
   {
     _id: "BK03",
-    TenSach: "Nhà Giả Kim",
-    TacGia: "Paulo Coelho",
-    DonGia: 75000,
-    SoQuyen: 3,
-    HinhAnh: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400",
+    tenSach: "Nhà Giả Kim",
+    tacGia: "Paulo Coelho",
+    donGia: 75000,
+    soQuyen: 3,
+    hinhAnh: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400",
     thongTinNXB: { tenNXB: "NXB Văn Học" },
   },
   {
     _id: "BK04",
-    TenSach: "Cà phê cùng Tony",
-    TacGia: "Tony Buổi Sáng",
-    DonGia: 110000,
-    SoQuyen: 6,
-    HinhAnh: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400",
+    tenSach: "Cà phê cùng Tony",
+    tacGia: "Tony Buổi Sáng",
+    donGia: 110000,
+    soQuyen: 6,
+    hinhAnh: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400",
     thongTinNXB: { tenNXB: "NXB Trẻ" },
   },
 ];
@@ -76,7 +76,7 @@ const loadHomeData = async () => {
 };
 
 const goToBook = (book) => {
-  if (book.MaSach) {
+  if (book.maSach || book.MaSach) {
     router.push({ name: "chi-tiet-sach", params: { id: book._id } });
   } else {
     router.push("/sach");
@@ -174,30 +174,30 @@ onMounted(() => {
           <div class="card h-100 book-card" @click="goToBook(book)">
             <div class="img-container bg-light border-bottom">
               <img
-                :src="getBookImageUrl(book.HinhAnh)"
+                :src="getBookImageUrl(book.hinhAnh)"
                 class="card-img-top"
-                :alt="book.TenSach"
+                :alt="book.tenSach"
                 @error="handleBookImageError"
               />
               <span
                 class="position-absolute top-0 end-0 m-2 status-badge py-1 px-2"
-                :class="book.SoQuyen > 0 ? 'status-returned' : 'status-rejected'"
+                :class="book.soQuyen > 0 ? 'status-returned' : 'status-rejected'"
               >
-                {{ book.SoQuyen > 0 ? `Còn ${book.SoQuyen}` : "Hết sách" }}
+                {{ book.soQuyen > 0 ? `Còn ${book.soQuyen}` : "Hết sách" }}
               </span>
             </div>
             <div class="card-body d-flex flex-column">
               <small class="text-navy fw-medium text-truncate mb-1">
                 {{ resolvePublisherName(book, publishers) }}
               </small>
-              <h6 class="card-title fw-semibold text-dark text-truncate mb-1" :title="book.TenSach">
-                {{ book.TenSach }}
+              <h6 class="card-title fw-semibold text-dark text-truncate mb-1" :title="book.tenSach">
+                {{ book.tenSach }}
               </h6>
               <small class="text-muted mb-3 text-truncate">
-                {{ book.TacGia || "Chưa rõ tác giả" }}
+                {{ book.tacGia || "Chưa rõ tác giả" }}
               </small>
               <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
-                <span class="text-orange fw-bold">{{ formatCurrency(book.DonGia) }}</span>
+                <span class="text-orange fw-bold">{{ formatCurrency(book.donGia) }}</span>
                 <span class="btn btn-subtle btn-sm">Chi tiết</span>
               </div>
             </div>

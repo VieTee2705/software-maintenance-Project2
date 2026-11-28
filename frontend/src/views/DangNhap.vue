@@ -96,16 +96,19 @@ const handleLogin = async () => {
   isLoading.value = true;
 
   try {
-    const response = await axios.post("http://localhost:3000/api/auth/login", {
+    const response = await axios.post("http://localhost:3000/api/v1/auth/login", {
       username: username.value,
       password: password.value,
     });
 
-    const { user, role } = response.data;
+    const { user, role, token } = response.data;
 
     localStorage.setItem("user", JSON.stringify(user));
     localStorage.setItem("role", role);
     localStorage.setItem("isLoggedIn", "true");
+    if (token) {
+      localStorage.setItem("token", token);
+    }
     window.dispatchEvent(new Event("auth-updated"));
 
     const roleName =

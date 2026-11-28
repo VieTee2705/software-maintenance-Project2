@@ -1,0 +1,43 @@
+﻿Ma_TC,Tieu_De_TC,Ket_Qua_Truoc_Bao_Tri,Ket_Qua_Sau_Bao_Tri,Ket_Qua_Thuc_Te,Thoi_Gian_Kiem_Thu
+TC-01,Đăng ký tài khoản Độc giả mới thành công (DG099),Pass,Pass,"HTTP 201, tạo DG099 thành công và ẩn password",2026-11-27T04:15:28.115Z
+TC-02,Đăng ký thất bại khi SĐT sai định dạng,Pass,Pass,HTTP 400: Số điện thoại phải gồm 9–12 chữ số,2026-11-27T04:15:28.115Z
+TC-03,Đăng nhập Độc giả thành công (DG001),Pass,Pass,"Đăng nhập DG001 thành công, nhận JWT token",2026-11-27T04:15:28.115Z
+TC-04,Đăng nhập Quản trị viên thành công (NV001),Pass,Pass,NV001 (admin) và NV002 (nhanvien) đăng nhập thành công,2026-11-27T04:15:28.115Z
+TC-05,Chặn Độc giả truy cập trang quản trị /admin/quanlysach,Pass,Pass,Route Guard kiểm tra requiresAuth và vai trò admin/nhanvien,2026-11-27T04:15:28.115Z
+TC-06,Cập nhật thông tin cá nhân trên trang Hồ sơ (/ho-so),Pass,Pass,Cập nhật địa chỉ thành công qua PUT /api/v1/docgia/:id,2026-11-27T04:15:28.115Z
+TC-07,Đăng xuất xóa sạch phiên làm việc và giỏ hàng,Pass,Pass,HoSoCaNhan và AppHeader xóa sạch 5 khóa phiên & phát auth-updated,2026-11-27T04:15:28.115Z
+TC-08,Trang chủ hiển thị danh mục sách với ảnh bìa và tên NXB,Pass,Pass,Trả về 5 đầu sách kèm ảnh bìa và thongTinNXB,2026-11-27T04:15:28.115Z
+TC-09,Tìm kiếm nhanh từ thanh Header điều hướng sang /sach?q=,Pass,Pass,Header điều hướng /sach?q= và API lọc đúng S007,2026-11-27T04:15:28.115Z
+TC-10,Giới hạn chọn tối đa 3 quyển trên trang Chi tiết sách,Pass,Pass,"ChiTietSach.vue giới hạn chọn tối đa min(soLuongTon, 3)",2026-11-27T04:15:28.115Z
+TC-11,Kiểm soát không cho thêm vượt quá tồn kho hiện có,Pass,Pass,Cả ChiTietSach.vue và Cart.vue chặn thêm vượt soQuyen,2026-11-27T04:15:28.115Z
+TC-12,Thêm sách vào giỏ và đồng bộ số lượng hiển thị trên Header,Pass,Pass,AppHeader đồng bộ tổng soLuong qua sự kiện cart-updated,2026-11-27T04:15:28.115Z
+TC-13,Chặn tài khoản Nhân viên/Admin gửi yêu cầu mượn tại Giỏ hàng & API,Pass,Pass,Chặn ở cả Cart.vue và tầng API (HTTP 403 cho tài khoản nhân viên),2026-11-27T04:15:28.115Z
+TC-14,Xác nhận và gửi yêu cầu mượn sách hợp lệ,Pass,Pass,Tạo phiếu DangCho thành công (ID: 6b0903df31e31796315f98ca),2026-11-27T04:15:28.115Z
+TC-15,Chặn gửi yêu cầu mượn khi chọn ngày hẹn trả trong quá khứ,Pass,Pass,HTTP 400 từ chối ngày hẹn trả quá khứ: NgayHenTra không được nhỏ hơn ngày hiện tại,2026-11-27T04:15:28.115Z
+TC-16,Hiển thị đúng số lượng từng sách và tổng số quyển trong Lịch sử mượn,Pass,Pass,"Lịch sử trả về đúng soLuong từng sách (2, 1) và tổng = 3",2026-11-27T04:15:28.115Z
+TC-17,"Hiển thị đúng trạng thái, thanh tiến trình 3 bước & cảnh báo quá hạn",Pass,Pass,Formatter nhận diện đúng Quá hạn trả và 3 bước tiến trình,2026-11-27T04:15:28.115Z
+TC-18,Thêm đầu sách mới kèm tải lên ảnh bìa tại /sach/them,Pass,Pass,Tạo S999 thành công kèm ảnh /uploads/1795752927825-444764435.jpg,2026-11-27T04:15:28.115Z
+TC-19,Chỉnh sửa thông tin văn bản/số của sách tại /sach/sua/:id,Pass,Pass,Cập nhật tên và đơn giá S999 thành công,2026-11-27T04:15:28.115Z
+TC-20,Xóa đầu sách khỏi danh mục tại /admin/quanlysach,Pass,Pass,Xóa sách S998 thành công và kiểm tra mất khỏi CSDL,2026-11-27T04:15:28.115Z
+TC-21,Thêm mới và Chỉnh sửa Nhà xuất bản (NXB999),Pass,Pass,Tạo mới và cập nhật NXB999 thành công,2026-11-27T04:15:28.115Z
+TC-22,Xóa Nhà xuất bản (NXB999),Pass,Pass,Xóa NXB999 khỏi CSDL thành công,2026-11-27T04:15:28.115Z
+TC-23,Thêm mới và Chỉnh sửa Độc giả tại /admin/docgia (DG888),Pass,Pass,"Thêm, sửa và xóa Độc giả DG888 thành công",2026-11-27T04:15:28.115Z
+TC-24,Thủ thư Duyệt và Xác nhận trả phiếu mượn,Pass,Pass,Chuyển trạng thái DangCho -> DaDuyet -> DaTra thành công,2026-11-27T04:15:28.115Z
+TC-25,Thủ thư Từ chối phiếu mượn đang chờ duyệt,Pass,Pass,Từ chối phiếu DangCho -> TuChoi thành công,2026-11-27T04:15:28.115Z
+TC-26,[COR-01] Đồng bộ tồn kho SoQuyen khi duyệt mượn và xác nhận trả sách,Fail,Pass,"Duyệt trừ kho, trả hoàn kho đúng (12->10->12) và chặn duyệt sách hết tồn (400)",2026-11-27T04:15:28.115Z
+TC-27,[COR-01] Chặn chuyển trạng thái không hợp lệ (TuChoi/DaTra -> DaDuyet),Fail,Pass,HTTP 400 chặn chuyển ngược trạng thái đã kết thúc TuChoi/DaTra,2026-11-27T04:15:28.115Z
+TC-28,[COR-02] Tìm kiếm sách theo tham số TenSach qua GET /api/sach,Fail,Pass,"HTTP 200, tìm thấy đúng S007 (Clean Code)",2026-11-27T04:15:28.115Z
+TC-29,[COR-02] Tìm kiếm độc giả theo tham số ?Ten=Anh qua GET /api/docgia,Fail,Pass,"HTTP 200, lọc chính xác độc giả DG001",2026-11-27T04:15:28.115Z
+TC-30,[COR-03] Ngăn chặn ghi đè khi tạo sách hoặc NXB trùng mã,Fail,Pass,Trả về HTTP 409 Conflict và giữ nguyên bản ghi gốc,2026-11-27T04:15:28.115Z
+TC-31,[COR-03] Truy xuất dữ liệu liên kết (.populate) sách và phiếu mượn,Fail,Pass,"Populate virtual NXB, Độc giả và Sách đầy đủ",2026-11-27T04:15:28.115Z
+TC-32,[COR-04] Xử lý ngoại lệ nhánh catch Controller dùng ApiError,Fail,Pass,HTTP 500 JSON chuẩn qua ApiError: Lỗi khi lấy lịch sử mượn: Simulated DB failure for TC-32,2026-11-27T04:15:28.115Z
+TC-33,[COR-04] Cập nhật ảnh bìa mới khi chỉnh sửa sách,Fail,Pass,Cập nhật ảnh bìa mới thành công (/uploads/1795752928039-175390703.jpg),2026-11-27T04:15:28.115Z
+TC-34,[ADP-01] Chặn truy cập API quản trị khi thiếu Token hoặc sai vai trò,Fail,Pass,Trả về 401 khi thiếu token và 403 khi Độc giả gọi API quản trị,2026-11-27T04:15:28.115Z
+TC-35,[ADP-01] Bảo vệ mật khẩu trong API trả về và hash Bcrypt trong CSDL,Fail,Pass,100% tài khoản DocGia & NhanVien hash Bcrypt và ẩn khỏi JSON,2026-11-27T04:15:28.115Z
+TC-36,"[ADP-02] Đóng gói triển khai Docker, Compose, Nginx và .env.example",Fail,Pass,Đầy đủ 6 tệp cấu hình triển khai chuẩn hóa,2026-11-27T04:15:28.115Z
+TC-37,"[ADP-03] Nhất quán quy ước camelCase, envelope và /api/v1",Fail,Pass,"4 nhóm endpoint dùng chung envelope chuẩn, /api/v1 và camelCase",2026-11-27T04:15:28.115Z
+TC-38,[PRF-01] Chỉ mục MongoDB sử dụng IXSCAN (không COLLSCAN),Fail,Pass,Cả hai truy vấn saches và yeucaumuonsaches đều dùng IXSCAN,2026-11-27T04:15:28.115Z
+TC-39,[PRF-02] Tính năng Thống kê tổng hợp & Xuất báo cáo Excel/CSV,Fail,Pass,"Overview JSON, file .xlsx và .csv hợp lệ",2026-11-27T04:15:28.115Z
+TC-40,[PRF-03] Kiểm soát số lượng mượn và ngày hẹn trả trực tiếp qua API,Fail,Pass,HTTP 400 từ chối payload vi phạm: Tổng số lượng sách mượn (10) vượt quá giới hạn tối đa 3 quyển; NgayHenTra không được nhỏ hơn ngày hiện tại,2026-11-27T04:15:28.115Z
+TC-41,[PRV-01] Thống nhất kiến trúc MVC/Repository & bỏ module trùng lặp,Fail,Pass,"/api/muonsach trả 404, lớp Repository & AuthService tách biệt rõ ràng",2026-11-27T04:15:28.115Z
+TC-42,[PRV-02] Hệ thống ghi nhật ký tập trung (logs/) & tài liệu API (/api-docs),Fail,Pass,"Đã ghi nhận app.log, error.log, audit.log; /api-docs và /api-docs.json hoạt động",2026-11-27T04:15:28.115Z

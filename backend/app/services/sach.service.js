@@ -1,26 +1,46 @@
 // app/services/sach.service.js
+import mongoose from "mongoose";
 import Sach from "../models/Sach.js";
+import NhaXuatBan from "../models/NhaXuatBan.js";
 import ApiError from "../api-error.js";
 
 class SachService {
   /**
-   * Tạo mới hoặc cập nhật (upsert) sách dựa trên MaSach
+   * Tạo mới sách (từ chối nếu trùng MaSach)
    * @param {object} payload Dữ liệu sách
    * @returns {Promise<object>}
    */
   async create(payload) {
-    const filter = { MaSach: payload.MaSach };
-    const update = payload;
-
     try {
-      return await Sach.findOneAndUpdate(filter, update, {
-        new: true,
-        upsert: true,
-        runValidators: true,
-      });
+      const existing = await Sach.findOne({ MaSach: payload.MaSach });
+      if (existing) {
+        throw new ApiError(409, `Mã sách '${payload.MaSach}' đã tồn tại.`);
+      }
+
+      const sach = new Sach(payload);
+      return await sach.save();
     } catch (error) {
+      if (error instanceof ApiError) throw error;
+      if (error.code === 11000) {
+        throw new ApiError(409, `Mã sách '${payload.MaSach}' đã tồn tại.`);
+      }
+      if (error.name === "ValidationError") {
+        throw new ApiError(400, error.message);
+      }
       throw new ApiError(500, "Lỗi khi tạo sách: " + error.message);
     }
+  }
+
+  async _resolvePublisherFallback(doc) {
+    if (!doc || doc.thongTinNXB || !doc.MaNXB) return doc;
+    if (!mongoose.Types.ObjectId.isValid(doc.MaNXB)) return doc;
+
+    const nxb = await NhaXuatBan.findById(doc.MaNXB).select("maNXB tenNXB diaChi -_id").lean();
+    if (!nxb) return doc;
+
+    const plain = typeof doc.toObject === "function" ? doc.toObject() : { ...doc };
+    plain.thongTinNXB = nxb;
+    return plain;
   }
 
   /**
@@ -29,10 +49,11 @@ class SachService {
    * @returns {Promise<Array>}
    */
   async find(filter) {
-    return await Sach.find(filter).populate({
-      path: "thongTinNXB", // Tên trường ảo vừa tạo ở Model
-      select: "tenNXB diaChi -_id", // Chỉ lấy tên và địa chỉ, bỏ id
+    const docs = await Sach.find(filter).populate({
+      path: "thongTinNXB",
+      select: "maNXB tenNXB diaChi -_id",
     });
+    return await Promise.all(docs.map((doc) => this._resolvePublisherFallback(doc)));
   }
 
   /**
@@ -41,8 +62,9 @@ class SachService {
    * @returns {Promise<Array>}
    */
   async findByTenSach(ten) {
+    const escaped = String(ten).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return await this.find({
-      TenSach: { $regex: new RegExp(ten), $options: "i" },
+      TenSach: { $regex: new RegExp(escaped), $options: "i" },
     });
   }
 
@@ -52,7 +74,14 @@ class SachService {
    * @returns {Promise<object|null>}
    */
   async findById(id) {
-    return await Sach.findById(id).populate("MaNXB", "tenNXB");
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return null;
+    }
+    const doc = await Sach.findById(id).populate({
+      path: "thongTinNXB",
+      select: "maNXB tenNXB diaChi -_id",
+    });
+    return await this._resolvePublisherFallback(doc);
   }
 
   /**

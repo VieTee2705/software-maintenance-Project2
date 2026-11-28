@@ -92,12 +92,14 @@ const roleDisplay = computed(() => {
 
 const fullDisplayName = computed(() => {
   if (!user.value) return "";
-  if (user.value.HoTenNV) return user.value.HoTenNV;
+  if (user.value.hoTenNV || user.value.HoTenNV) {
+    return user.value.hoTenNV || user.value.HoTenNV;
+  }
   return `${user.value.hoLot || ""} ${user.value.tenDocGia || ""}`.trim() || "Người dùng";
 });
 
 const cartCount = computed(() => {
-  return cartItems.value.reduce((total, item) => total + (Number(item.SoLuong) || 1), 0);
+  return cartItems.value.reduce((total, item) => total + (Number(item.soLuong ?? item.SoLuong) || 1), 0);
 });
 
 const menuItems = [
@@ -311,7 +313,7 @@ const menuItems = [
                 <div v-else class="cart-items-list">
                   <div v-for="(book, index) in cartItems" :key="index" class="d-flex gap-2 mb-3 align-items-center">
                     <img
-                      :src="getBookImageUrl(book.HinhAnh)"
+                      :src="getBookImageUrl(book.hinhAnh || book.HinhAnh)"
                       class="rounded border flex-shrink-0"
                       width="46"
                       height="62"
@@ -320,10 +322,10 @@ const menuItems = [
                       @error="handleBookImageError"
                     />
                     <div class="flex-grow-1 overflow-hidden">
-                      <div class="text-truncate small fw-semibold text-dark">{{ book.TenSach }}</div>
-                      <div class="text-truncate small text-muted">{{ book.TacGia || "Chưa rõ tác giả" }}</div>
+                      <div class="text-truncate small fw-semibold text-dark">{{ book.tenSach || book.TenSach }}</div>
+                      <div class="text-truncate small text-muted">{{ book.tacGia || book.TacGia || "Chưa rõ tác giả" }}</div>
                       <div class="small text-navy fw-semibold mt-1">
-                        {{ formatCurrency(book.DonGia) }} × {{ book.SoLuong || 1 }}
+                        {{ formatCurrency(book.donGia ?? book.DonGia) }} × {{ book.soLuong ?? book.SoLuong ?? 1 }}
                       </div>
                     </div>
                   </div>

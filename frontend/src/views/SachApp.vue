@@ -73,16 +73,16 @@
         <div class="card h-100 book-card" @click="xemChiTiet(sach._id)">
           <div class="img-container bg-light border-bottom">
             <img
-              :src="getBookImageUrl(sach.HinhAnh)"
+              :src="getBookImageUrl(sach.hinhAnh)"
               class="card-img-top"
-              :alt="sach.TenSach"
+              :alt="sach.tenSach"
               @error="handleBookImageError"
             />
             <span
               class="position-absolute top-0 end-0 m-2 status-badge py-1 px-2"
-              :class="sach.SoQuyen > 0 ? 'status-returned' : 'status-rejected'"
+              :class="sach.soQuyen > 0 ? 'status-returned' : 'status-rejected'"
             >
-              {{ sach.SoQuyen > 0 ? `Còn ${sach.SoQuyen}` : "Hết hàng" }}
+              {{ sach.soQuyen > 0 ? `Còn ${sach.soQuyen}` : "Hết hàng" }}
             </span>
           </div>
 
@@ -91,19 +91,19 @@
               <small class="text-navy fw-medium text-truncate">
                 {{ getPublisherName(sach) }}
               </small>
-              <small v-if="sach.NamXuatBan" class="text-muted">{{ sach.NamXuatBan }}</small>
+              <small v-if="sach.namXuatBan" class="text-muted">{{ sach.namXuatBan }}</small>
             </div>
 
-            <h6 class="card-title text-dark fw-semibold text-truncate mb-1" :title="sach.TenSach">
-              {{ sach.TenSach }}
+            <h6 class="card-title text-dark fw-semibold text-truncate mb-1" :title="sach.tenSach">
+              {{ sach.tenSach }}
             </h6>
             <small class="text-muted text-truncate mb-3">
-              {{ sach.TacGia || "Chưa rõ tác giả" }}
+              {{ sach.tacGia || "Chưa rõ tác giả" }}
             </small>
 
             <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
-              <span class="text-orange fw-bold">{{ formatCurrency(sach.DonGia) }}</span>
-              <small class="text-muted">{{ sach.MaSach }}</small>
+              <span class="text-orange fw-bold">{{ formatCurrency(sach.donGia) }}</span>
+              <small class="text-muted">{{ sach.maSach }}</small>
             </div>
           </div>
 
@@ -165,9 +165,9 @@ export default {
         const keyword = this.searchText.toLowerCase().trim();
         list = list.filter(
           (sach) =>
-            (sach.TenSach || "").toLowerCase().includes(keyword) ||
-            (sach.TacGia || "").toLowerCase().includes(keyword) ||
-            (sach.MaSach || "").toLowerCase().includes(keyword)
+            (sach.tenSach || "").toLowerCase().includes(keyword) ||
+            (sach.tacGia || "").toLowerCase().includes(keyword) ||
+            (sach.maSach || "").toLowerCase().includes(keyword)
         );
       }
 
@@ -177,25 +177,25 @@ export default {
         );
         list = list.filter(
           (sach) =>
-            sach.MaNXB === this.selectedPublisher ||
-            (selectedNxb && sach.MaNXB === selectedNxb.maNXB)
+            sach.maNXB === this.selectedPublisher ||
+            (selectedNxb && sach.maNXB === selectedNxb.maNXB)
         );
       }
 
       if (this.stockFilter === "available") {
-        list = list.filter((sach) => (sach.SoQuyen || 0) > 0);
+        list = list.filter((sach) => (sach.soQuyen || 0) > 0);
       } else if (this.stockFilter === "out") {
-        list = list.filter((sach) => (sach.SoQuyen || 0) <= 0);
+        list = list.filter((sach) => (sach.soQuyen || 0) <= 0);
       }
 
       if (this.sortBy === "name-asc") {
-        list.sort((a, b) => (a.TenSach || "").localeCompare(b.TenSach || "", "vi"));
+        list.sort((a, b) => (a.tenSach || "").localeCompare(b.tenSach || "", "vi"));
       } else if (this.sortBy === "price-asc") {
-        list.sort((a, b) => (a.DonGia || 0) - (b.DonGia || 0));
+        list.sort((a, b) => (a.donGia || 0) - (b.donGia || 0));
       } else if (this.sortBy === "price-desc") {
-        list.sort((a, b) => (b.DonGia || 0) - (a.DonGia || 0));
+        list.sort((a, b) => (b.donGia || 0) - (a.donGia || 0));
       } else if (this.sortBy === "year-desc") {
-        list.sort((a, b) => (b.NamXuatBan || 0) - (a.NamXuatBan || 0));
+        list.sort((a, b) => (b.namXuatBan || 0) - (a.namXuatBan || 0));
       }
 
       return list;

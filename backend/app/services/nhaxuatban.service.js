@@ -4,21 +4,27 @@ import ApiError from '../api-error.js';
 
 class NhaXuatBanService {
     /**
-     * Tạo mới hoặc cập nhật (upsert) NXB dựa trên maNXB
+     * Tạo mới NXB (từ chối nếu trùng maNXB)
      * @param {object} payload Dữ liệu NXB
      * @returns {Promise<object>}
      */
     async create(payload) {
-        const filter = { maNXB: payload.maNXB };
-        const update = payload;
-        
         try {
-            return await NhaXuatBan.findOneAndUpdate(filter, update, {
-                new: true,
-                upsert: true,
-                runValidators: true,
-            });
+            const existing = await NhaXuatBan.findOne({ maNXB: payload.maNXB });
+            if (existing) {
+                throw new ApiError(409, `Mã nhà xuất bản '${payload.maNXB}' đã tồn tại.`);
+            }
+
+            const nxb = new NhaXuatBan(payload);
+            return await nxb.save();
         } catch (error) {
+            if (error instanceof ApiError) throw error;
+            if (error.code === 11000) {
+                throw new ApiError(409, `Mã nhà xuất bản '${payload.maNXB}' đã tồn tại.`);
+            }
+            if (error.name === "ValidationError") {
+                throw new ApiError(400, error.message);
+            }
             throw new ApiError(500, "Lỗi khi tạo NXB: " + error.message);
         }
     }

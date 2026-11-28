@@ -128,7 +128,8 @@ router.beforeEach((to, from, next) => {
   }
 
   if (to.meta.role && loggedInUser) {
-    if (!to.meta.role.includes(loggedInUser.Chucvu)) {
+    const userRole = loggedInUser.chucVu || loggedInUser.Chucvu || localStorage.getItem("role");
+    if (!to.meta.role.includes(userRole)) {
       toast.error("Bạn không có quyền truy cập trang này!");
       return next({ name: "home" });
     }

@@ -229,10 +229,10 @@ const readerForm = ref({
 
 const fetchReaders = async () => {
   try {
-    let url = "http://localhost:3000/api/docgia";
+    let url = "http://localhost:3000/api/v1/docgia";
 
     if (searchText.value) {
-      url += `?Ten=${searchText.value}`;
+      url += `?ten=${encodeURIComponent(searchText.value)}`;
     }
 
     const response = await axios.get(url);
@@ -259,7 +259,7 @@ const showDetail = (reader) => {
 const deleteReader = async (id) => {
   if (confirm("Bạn có chắc chắn muốn xóa độc giả này? Hành động này không thể hoàn tác.")) {
     try {
-      await axios.delete(`http://localhost:3000/api/docgia/${id}`);
+      await axios.delete(`http://localhost:3000/api/v1/docgia/${id}`);
       toast.success("Đã xóa độc giả thành công!");
       fetchReaders();
       if (selectedReader.value && selectedReader.value._id === id) {
@@ -310,10 +310,10 @@ const saveReader = async () => {
   try {
     if (editingReaderId.value) {
       const { password, ...updatePayload } = readerForm.value;
-      await axios.put(`http://localhost:3000/api/docgia/${editingReaderId.value}`, updatePayload);
+      await axios.put(`http://localhost:3000/api/v1/docgia/${editingReaderId.value}`, updatePayload);
       toast.success("Cập nhật thông tin độc giả thành công!");
     } else {
-      await axios.post("http://localhost:3000/api/docgia", readerForm.value);
+      await axios.post("http://localhost:3000/api/v1/docgia", readerForm.value);
       toast.success("Thêm độc giả mới thành công!");
     }
     showFormModal.value = false;

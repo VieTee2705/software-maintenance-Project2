@@ -25,11 +25,11 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(book, index) in cart" :key="book.MaSach || index">
+                <tr v-for="(book, index) in cart" :key="book.maSach || book.MaSach || index">
                   <td class="ps-3 fw-semibold">{{ index + 1 }}</td>
-                  <td><span class="badge bg-light text-dark border">{{ book.MaSach }}</span></td>
-                  <td class="fw-semibold text-dark">{{ book.TenSach }}</td>
-                  <td class="text-center fw-bold text-navy">{{ book.SoLuong || 1 }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ book.maSach || book.MaSach }}</span></td>
+                  <td class="fw-semibold text-dark">{{ book.tenSach || book.TenSach }}</td>
+                  <td class="text-center fw-bold text-navy">{{ book.soLuong ?? book.SoLuong ?? 1 }}</td>
                   <td class="text-center">
                     <button @click="removeFromCart(index)" class="btn btn-sm btn-outline-delete" title="Xóa">
                       <i class="fas fa-trash-alt"></i>
@@ -117,7 +117,7 @@ import { toast } from "@/utils/toast";
 const CONFIG = {
   MAX_BOOKS_ALLOWED: 3,
   DEFAULT_DAYS: 7,
-  API_URL: "http://localhost:3000/api/yeucaumuonsach",
+  API_URL: "http://localhost:3000/api/v1/yeucaumuonsach",
   REDIRECT_DELAY: 1200,
 };
 
@@ -132,7 +132,7 @@ const isError = ref(false);
 
 const totalQuantity = computed(() => {
   return cart.value.reduce((total, item) => {
-    const qty = parseInt(item.SoLuong || 1);
+    const qty = parseInt(item.soLuong ?? item.SoLuong ?? 1);
     return total + qty;
   }, 0);
 });
@@ -207,15 +207,15 @@ const validateForm = (maDocGia) => {
 
 const preparePayload = (maDocGia) => {
   return {
-    MaDocGia: maDocGia,
-    DanhSachSach: cart.value.map((item) => ({
-      MaSach: item.MaSach,
-      TenSach: item.TenSach,
-      SoLuong: parseInt(item.SoLuong || 1),
+    maDocGia,
+    danhSachSach: cart.value.map((item) => ({
+      maSach: item.maSach || item.MaSach,
+      tenSach: item.tenSach || item.TenSach,
+      soLuong: parseInt(item.soLuong ?? item.SoLuong ?? 1),
     })),
-    NgayHenTra: ngayHenTra.value,
-    GhiChu: ghiChu.value,
-    TrangThai: "DangCho",
+    ngayHenTra: ngayHenTra.value,
+    ghiChu: ghiChu.value,
+    trangThai: "DangCho",
   };
 };
 
