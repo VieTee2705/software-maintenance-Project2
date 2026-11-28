@@ -50,36 +50,36 @@ export const handleBookImageError = (event) => {
 export const resolvePublisherName = (book, publishers = []) => {
   if (!book) return "Đang cập nhật";
   if (book.thongTinNXB?.tenNXB) return book.thongTinNXB.tenNXB;
-  if (book.MaNXB && typeof book.MaNXB === "object" && book.MaNXB.tenNXB) {
-    return book.MaNXB.tenNXB;
+  const maNXB = book.maNXB ?? book.MaNXB;
+  if (maNXB && typeof maNXB === "object" && maNXB.tenNXB) {
+    return maNXB.tenNXB;
   }
   const found = publishers.find(
-    (nxb) => nxb._id === book.MaNXB || nxb.maNXB === book.MaNXB
+    (nxb) => nxb._id === maNXB || nxb.maNXB === maNXB
   );
   if (found?.tenNXB) return found.tenNXB;
   return "Chưa rõ nhà xuất bản";
 };
 
 export const resolveReaderInfo = (req, readers = []) => {
-  if (req?.ThongTinDocGia) {
-    const r = req.ThongTinDocGia;
+  const embedded = req?.thongTinDocGia || req?.ThongTinDocGia;
+  if (embedded) {
     return {
-      fullName: `${r.hoLot || ""} ${r.tenDocGia || ""}`.trim() || r.tenDocGia || "Độc giả",
-      maDocGia: r.maDocGia || "",
-      email: r.email || "",
-      dienThoai: r.dienThoai || "",
+      fullName: `${embedded.hoLot || ""} ${embedded.tenDocGia || ""}`.trim() || embedded.tenDocGia || "Độc giả",
+      maDocGia: embedded.maDocGia || "",
+      email: embedded.email || "",
+      dienThoai: embedded.dienThoai || "",
     };
   }
-  if (req?.MaDocGia && typeof req.MaDocGia === "object") {
-    const r = req.MaDocGia;
+  const key = req?.maDocGia ?? req?.MaDocGia;
+  if (key && typeof key === "object") {
     return {
-      fullName: `${r.hoLot || ""} ${r.tenDocGia || ""}`.trim() || r.tenDocGia || "Độc giả",
-      maDocGia: r.maDocGia || "",
-      email: r.email || "",
-      dienThoai: r.dienThoai || "",
+      fullName: `${key.hoLot || ""} ${key.tenDocGia || ""}`.trim() || key.tenDocGia || "Độc giả",
+      maDocGia: key.maDocGia || "",
+      email: key.email || "",
+      dienThoai: key.dienThoai || "",
     };
   }
-  const key = req?.MaDocGia;
   if (key) {
     const found = readers.find((r) => r._id === key || r.maDocGia === key);
     if (found) {
@@ -100,8 +100,10 @@ export const resolveReaderInfo = (req, readers = []) => {
 };
 
 export const isOverdueBorrow = (req) => {
-  if (!req || req.TrangThai !== "DaDuyet" || !req.NgayHenTra) return false;
-  const due = new Date(req.NgayHenTra);
+  const trangThai = req?.trangThai ?? req?.TrangThai;
+  const ngayHenTra = req?.ngayHenTra ?? req?.NgayHenTra;
+  if (!req || trangThai !== "DaDuyet" || !ngayHenTra) return false;
+  const due = new Date(ngayHenTra);
   if (Number.isNaN(due.getTime())) return false;
   const today = new Date();
   today.setHours(0, 0, 0, 0);

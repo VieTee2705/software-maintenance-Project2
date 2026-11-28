@@ -1,5 +1,6 @@
 import SachService from "../services/sach.service.js";
 import ApiError from "../api-error.js";
+import logger from "../utils/logger.js";
 
 export const create = async (req, res, next) => {
   // 1. Kiểm tra các trường bắt buộc (Giữ nguyên code của bạn)
@@ -26,9 +27,11 @@ export const create = async (req, res, next) => {
 
     // 4. Gọi Service để lưu vào DB
     const document = await SachService.create(bookData);
-    return res.send(document);
+    return res.status(201).send(document);
   } catch (error) {
-    // Console log lỗi ra để dễ debug nếu có sự cố
+    if (error instanceof ApiError) {
+      return next(error);
+    }
     console.error("Lỗi tạo sách:", error);
     return next(new ApiError(500, "Đã xảy ra lỗi khi tạo sách"));
   }
@@ -38,10 +41,10 @@ export const findAll = async (req, res, next) => {
   let documents = [];
 
   try {
-    const { TenSach } = req.query;
+    const keyword = req.query.TenSach || req.query.tenSach || req.query.q;
 
-    if (TenSach) {
-      documents = await SachService.findByTen(TenSach);
+    if (keyword) {
+      documents = await SachService.findByTenSach(keyword);
     } else {
       documents = await SachService.find({});
     }
@@ -72,16 +75,26 @@ export const findOne = async (req, res, next) => {
 
 // Cập nhật thông tin sách
 export const update = async (req, res, next) => {
-  if (Object.keys(req.body).length === 0) {
+  const hasBody = req.body && Object.keys(req.body).length > 0;
+  if (!hasBody && !req.file) {
     return next(new ApiError(400, "Dữ liệu cập nhật không được để trống"));
   }
   try {
-    const document = await SachService.update(req.params.id, req.body);
+    const updateData = { ...(req.body || {}) };
+    if (req.file) {
+      updateData.HinhAnh = `/uploads/${req.file.filename}`;
+    }
+
+    const document = await SachService.update(req.params.id, updateData);
     if (!document) {
       return next(new ApiError(404, "Không tìm thấy sách"));
     }
-    return res.send({ message: "Sách đã được cập nhật thành công" });
+    return res.send({
+      message: "Sách đã được cập nhật thành công",
+      document,
+    });
   } catch (error) {
+    if (error instanceof ApiError) return next(error);
     return next(
       new ApiError(500, `Lỗi khi cập nhật sách với id=${req.params.id}`)
     );
@@ -95,6 +108,10 @@ export const deleteOne = async (req, res, next) => {
     if (!document) {
       return next(new ApiError(404, "Không tìm thấy sách"));
     }
+    logger.audit("DELETE_BOOK", req.user, {
+      bookId: req.params.id,
+      maSach: document.MaSach,
+    });
     return res.send({ message: "Sách đã được xóa thành công" });
   } catch (error) {
     return next(

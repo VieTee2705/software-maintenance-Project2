@@ -320,8 +320,8 @@ async function seed() {
     await Sach.insertMany(preparedBooks);
 
     console.log("👤 Đang thêm Độc Giả & Nhân Viên...");
-    const insertedReaders = await DocGia.insertMany(readersData);
-    await NhanVien.insertMany(staffData);
+    const insertedReaders = await DocGia.create(readersData);
+    await NhanVien.create(staffData);
 
     const now = new Date();
     const daysOffset = (d) => new Date(now.getTime() + d * 86400000);

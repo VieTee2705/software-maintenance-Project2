@@ -14,6 +14,7 @@ const SachSchema = new mongoose.Schema(
     MaNXB: { type: String, required: true },
     TacGia: { type: String, required: true },
     HinhAnh: { type: String, required: false },
+    MoTa: { type: String, default: "" },
   },
   {
     timestamps: true, // Tự động thêm createdAt, updatedAt
@@ -29,6 +30,12 @@ SachSchema.virtual("thongTinNXB", {
   foreignField: "maNXB", // Đảm bảo bảng NXB có trường 'maNXB' (chữ thường/hoa phải khớp)
   justOne: true,
 });
+
+// Chỉ mục tối ưu truy vấn tìm kiếm, lọc và sắp xếp
+SachSchema.index({ TenSach: 1 });
+SachSchema.index({ MaNXB: 1, SoQuyen: 1 });
+SachSchema.index({ TacGia: 1 });
+SachSchema.index({ NamXuatBan: -1 });
 
 const Sach = mongoose.model("Sach", SachSchema);
 export default Sach;

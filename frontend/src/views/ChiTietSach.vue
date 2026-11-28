@@ -27,9 +27,10 @@ const getBook = async () => {
     const data = await SachService.get(id);
 
     let publisherName = data.thongTinNXB?.tenNXB || "";
-    if (!publisherName && data.MaNXB) {
+    const rawMaNXB = data.maNXB ?? data.MaNXB;
+    if (!publisherName && rawMaNXB) {
       try {
-        const nxbData = await NhaXuatBanService.get(data.MaNXB);
+        const nxbData = await NhaXuatBanService.get(rawMaNXB);
         publisherName = nxbData?.tenNXB || "";
       } catch {
         const allNxbs = await NhaXuatBanService.getAll().catch(() => []);
@@ -39,15 +40,15 @@ const getBook = async () => {
 
     book.value = {
       id: data._id,
-      maSach: data.MaSach,
-      tenSach: data.TenSach,
-      gia: data.DonGia || 0,
-      soLuongTon: data.SoQuyen || 0,
-      namXuatBan: data.NamXuatBan || "Chưa cập nhật",
+      maSach: data.maSach,
+      tenSach: data.tenSach,
+      gia: data.donGia || 0,
+      soLuongTon: data.soQuyen || 0,
+      namXuatBan: data.namXuatBan || "Chưa cập nhật",
       nhaXuatBan: publisherName || "Đang cập nhật...",
-      tacGia: data.TacGia || "Chưa cập nhật",
-      moTa: data.MoTa || "Đang cập nhật mô tả nội dung cho đầu sách này...",
-      anhChinh: getBookImageUrl(data.HinhAnh),
+      tacGia: data.tacGia || "Chưa cập nhật",
+      moTa: data.moTa || "Đang cập nhật mô tả nội dung cho đầu sách này...",
+      anhChinh: getBookImageUrl(data.hinhAnh),
     };
   } catch (err) {
     console.log(err);
@@ -89,7 +90,7 @@ const addToCart = () => {
     cart = [];
   }
 
-  const currentTotal = cart.reduce((sum, item) => sum + (Number(item.SoLuong) || 1), 0);
+  const currentTotal = cart.reduce((sum, item) => sum + (Number(item.soLuong ?? item.SoLuong) || 1), 0);
   if (currentTotal + quantity.value > MAX_BOOKS_ALLOWED) {
     toast.warning(`Giỏ mượn tối đa ${MAX_BOOKS_ALLOWED} quyển (hiện có ${currentTotal} quyển).`);
     return;
@@ -97,24 +98,25 @@ const addToCart = () => {
 
   const itemToAdd = {
     _id: book.value.id,
-    MaSach: book.value.maSach,
-    TenSach: book.value.tenSach,
-    HinhAnh: book.value.anhChinh,
-    TacGia: book.value.tacGia,
-    DonGia: book.value.gia,
-    SoQuyen: book.value.soLuongTon,
-    SoLuong: quantity.value,
+    maSach: book.value.maSach,
+    tenSach: book.value.tenSach,
+    hinhAnh: book.value.anhChinh,
+    tacGia: book.value.tacGia,
+    donGia: book.value.gia,
+    soQuyen: book.value.soLuongTon,
+    soLuong: quantity.value,
   };
 
   const existingItemIndex = cart.findIndex((item) => item._id === itemToAdd._id);
 
   if (existingItemIndex !== -1) {
-    const nextQty = cart[existingItemIndex].SoLuong + quantity.value;
+    const prevQty = Number(cart[existingItemIndex].soLuong ?? cart[existingItemIndex].SoLuong) || 1;
+    const nextQty = prevQty + quantity.value;
     if (nextQty > book.value.soLuongTon) {
       toast.warning(`Số lượng vượt quá tồn kho (${book.value.soLuongTon} quyển).`);
       return;
     }
-    cart[existingItemIndex].SoLuong = nextQty;
+    cart[existingItemIndex].soLuong = nextQty;
   } else {
     cart.push(itemToAdd);
   }

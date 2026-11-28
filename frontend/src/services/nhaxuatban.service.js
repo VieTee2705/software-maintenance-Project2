@@ -1,7 +1,7 @@
 import createApiClient from "./api.service";
 
 class NhaXuatBanService {
-  constructor(baseUrl = "/api/nhaxuatban") {
+  constructor(baseUrl = "/api/v1/nhaxuatban") {
     this.api = createApiClient(baseUrl);
   }
   async getAll() {

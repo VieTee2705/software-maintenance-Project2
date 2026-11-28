@@ -1,55 +1,110 @@
 // app.js
 import express from "express";
 import cors from "cors";
-import ApiError from "./app/api-error.js"; // Import ApiError (ESM)
 import path from "path";
-// Import các routers (bạn cần tạo các file route này)
+import { fileURLToPath } from "url";
+import ApiError from "./app/api-error.js";
 import nhanVienRouter from "./app/routes/nhanvien.route.js";
 import docGiaRouter from "./app/routes/docgia.route.js";
 import nhaXuatBanRouter from "./app/routes/nhaxuatban.route.js";
 import sachRouter from "./app/routes/sach.route.js";
-import muonSachRouter from "./app/routes/theodoimuonsach.route.js";
 import authRouter from "./app/routes/auth.route.js";
 import yeuCauMuonSachRouter from "./app/routes/yeucaumuonsach.route.js";
+import thongKeRouter from "./app/routes/thongke.route.js";
+import {
+  normalizeRequestPayload,
+  responseEnvelopeMiddleware,
+} from "./app/middleware/contract.middleware.js";
+import { httpRequestLogger } from "./app/middleware/requestLogger.middleware.js";
+import logger from "./app/utils/logger.js";
+import { openApiSpec, renderSwaggerHtml } from "./app/docs/openapi.js";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const app = express();
 
 // --- Cấu hình Middleware ---
-app.use(cors()); // Cho phép cross-origin requests
-app.use(express.json()); // Phân tích JSON request body
-app.use("/uploads", express.static("public/uploads"));
-// --- Tuyến đường (Routes) ---
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(",").map((s) => s.trim()).filter(Boolean)
+  : true;
+app.use(cors({ origin: allowedOrigins, credentials: true }));
+app.use(express.json());
+app.use(httpRequestLogger);
+app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
+
+// --- Tài liệu OpenAPI / Swagger ---
+app.get("/api-docs.json", (_req, res) => {
+  res.json(openApiSpec);
+});
+app.get("/api-docs", (_req, res) => {
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.send(renderSwaggerHtml("/api-docs.json"));
+});
+
+// --- Router API chuẩn hóa hợp đồng JSON & Versioning ---
+const apiRouter = express.Router();
+apiRouter.use(responseEnvelopeMiddleware);
+apiRouter.use(normalizeRequestPayload);
+
+apiRouter.use("/nhanvien", nhanVienRouter);
+apiRouter.use("/docgia", docGiaRouter);
+apiRouter.use("/nhaxuatban", nhaXuatBanRouter);
+apiRouter.use("/sach", sachRouter);
+apiRouter.use("/yeucaumuonsach", yeuCauMuonSachRouter);
+apiRouter.use("/auth", authRouter);
+apiRouter.use("/thongke", thongKeRouter);
 
 // Route cơ bản
 app.get("/", (req, res) => {
-  res.json({ message: "Chào mừng đến với ứng dụng quản lý thư viện." });
+  res.json({
+    success: true,
+    message: "Chào mừng đến với ứng dụng quản lý thư viện.",
+    data: { version: "v1", baseUrl: "/api/v1" },
+    meta: { apiVersion: "v1", timestamp: new Date().toISOString() },
+  });
 });
 
-// Đăng ký các API routes cho từng module
-app.use("/api/nhanvien", nhanVienRouter);
-app.use("/api/docgia", docGiaRouter);
-app.use("/api/nhaxuatban", nhaXuatBanRouter);
-app.use("/api/sach", sachRouter);
-app.use("/api/yeucaumuonsach", yeuCauMuonSachRouter);
-app.use("/api/auth", authRouter);
-app.use("/api/muonsach", muonSachRouter);
+// Gắn đồng thời phiên bản chuẩn /api/v1 và alias tương thích /api
+app.use("/api/v1", apiRouter);
+app.use("/api", apiRouter);
 
 // --- Xử lý lỗi tập trung ---
-
-// 1. Xử lý lỗi 404 (Không tìm thấy route)
 app.use((req, res, next) => {
-  // Chuyển tiếp lỗi 404 đến middleware xử lý lỗi
   return next(new ApiError(404, "Không tìm thấy tài nguyên"));
 });
 
-// 2. Middleware xử lý lỗi tập trung (Error Handler)
 app.use((err, req, res, next) => {
-  // Logic AN TOÀN: Nếu statusCode không phải là số, ép về 500
   const statusCode = typeof err.statusCode === "number" ? err.statusCode : 500;
-
   const message = err.message || "Lỗi nội bộ server";
+
+  if (statusCode >= 500) {
+    logger.error(message, {
+      statusCode,
+      method: req.method,
+      url: req.originalUrl,
+      stack: err.stack,
+      user: req.user || null,
+    });
+  } else {
+    logger.warn(message, {
+      statusCode,
+      method: req.method,
+      url: req.originalUrl,
+    });
+  }
+
   return res.status(statusCode).json({
-    message: message,
+    success: false,
+    message,
+    error: {
+      statusCode,
+      details: err.details || null,
+    },
+    meta: {
+      apiVersion: "v1",
+      timestamp: new Date().toISOString(),
+      path: req.originalUrl,
+    },
   });
 });
 

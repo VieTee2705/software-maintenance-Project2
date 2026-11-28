@@ -24,6 +24,8 @@ const YeuCauMuonSachSchema = new mongoose.Schema(
     DanhSachSach: [ChiTietSachSchema],
     NgayYeuCau: { type: Date, default: Date.now },
     NgayHenTra: { type: Date },
+    NgayTraThucTe: { type: Date },
+    GhiChu: { type: String, default: "" },
     TrangThai: {
       type: String,
       enum: ["DangCho", "DaDuyet", "DaTra", "TuChoi"],
@@ -43,6 +45,11 @@ YeuCauMuonSachSchema.virtual("ThongTinDocGia", {
   foreignField: "maDocGia",
   justOne: true,
 });
+
+// Chỉ mục tối ưu lọc lịch sử mượn, trạng thái và hạn trả
+YeuCauMuonSachSchema.index({ MaDocGia: 1, TrangThai: 1, NgayYeuCau: -1 });
+YeuCauMuonSachSchema.index({ TrangThai: 1, NgayYeuCau: -1 });
+YeuCauMuonSachSchema.index({ NgayHenTra: 1 });
 
 const YeuCauMuonSach = mongoose.model("YeuCauMuonSach", YeuCauMuonSachSchema);
 export default YeuCauMuonSach;

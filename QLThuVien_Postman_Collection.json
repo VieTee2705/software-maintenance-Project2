@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "QLThuVien - Test Sau Bao Tri (Postman)",
+    "_postman_id": "a7e9b2d0-8f31-4c9e-9c12-qlthuvien-v1",
+    "description": "Bo request Postman kiem thu lai 12 hang muc bao tri he thong QLThuVien (COR, ADP, PRF, PRV).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "dgToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "rejectedId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. [ADP-01] Chua co Token -> 401 Unauthorized",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/sach/000000000000000000000000"
+      }
+    },
+    {
+      "name": "2. [ADP-01] Dang nhap Doc gia (DG001) - Tu luu dgToken",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.data && json.data.token) { pm.collectionVariables.set('dgToken', json.data.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"DG001\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "3. [ADP-01] Dang nhap Admin (NV001) - Tu luu adminToken",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.data && json.data.token) { pm.collectionVariables.set('adminToken', json.data.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"NV001\",\n  \"password\": \"admin12345\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "4. [ADP-01] Doc gia goi API quan tri -> 403 Forbidden",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{dgToken}}" }],
+        "url": "{{baseUrl}}/api/v1/docgia"
+      }
+    },
+    {
+      "name": "5. [ADP-01] Admin lay DS Doc gia -> 200 (An password)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/api/v1/docgia"
+      }
+    },
+    {
+      "name": "6. [COR-02] Tim sach theo TenSach=Clean -> 200 OK",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/sach?TenSach=Clean"
+      }
+    },
+    {
+      "name": "7. [COR-03] Tao sach trung ma S001 -> 409 Conflict (Khong ghi de)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"MaSach\": \"S001\",\n  \"TenSach\": \"Sach Ghi De\",\n  \"MaNXB\": \"NXB001\",\n  \"TacGia\": \"Test\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/sach"
+      }
+    },
+    {
+      "name": "8. [ADP-03 & COR-03] Lay DS Phieu muon (Envelope + Populate + Auto lay rejectedId)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "const rejected = ((json && json.data) || []).find(r => r.trangThai === 'TuChoi');",
+              "if (rejected && rejected._id) { pm.collectionVariables.set('rejectedId', rejected._id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/api/v1/yeucaumuonsach"
+      }
+    },
+    {
+      "name": "9. [PRF-03] Muon >3 quyen & ngay qua khu -> 400 Bad Request",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{dgToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"MaDocGia\": \"DG001\",\n  \"DanhSachSach\": [{ \"MaSach\": \"S001\", \"SoLuong\": 10 }],\n  \"NgayHenTra\": \"2020-01-01\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/yeucaumuonsach"
+      }
+    },
+    {
+      "name": "10. [COR-01] Duyet lai phieu TuChoi -> 400 Bad Request",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"trangThai\": \"DaDuyet\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/yeucaumuonsach/{{rejectedId}}"
+      }
+    },
+    {
+      "name": "11. [PRF-02] API Thong ke tong quan -> 200 OK",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/api/v1/thongke/overview"
+      }
+    },
+    {
+      "name": "12. [PRV-01] Module trung lap /api/muonsach da xoa -> 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/muonsach"
+      }
+    }
+  ]
+}

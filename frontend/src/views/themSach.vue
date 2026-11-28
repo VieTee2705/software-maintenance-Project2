@@ -33,7 +33,7 @@
                   type="text"
                   class="form-control"
                   id="maSach"
-                  v-model="book.MaSach"
+                  v-model="book.maSach"
                   placeholder="VD: S001"
                   :disabled="isEditMode"
                   required
@@ -48,7 +48,7 @@
                   type="text"
                   class="form-control"
                   id="tenSach"
-                  v-model="book.TenSach"
+                  v-model="book.tenSach"
                   placeholder="Nhập tên sách"
                   required
                 />
@@ -63,7 +63,7 @@
                     type="number"
                     class="form-control"
                     id="donGia"
-                    v-model="book.DonGia"
+                    v-model="book.donGia"
                     min="0"
                     step="1000"
                   />
@@ -76,7 +76,7 @@
                   type="number"
                   class="form-control"
                   id="soQuyen"
-                  v-model="book.SoQuyen"
+                  v-model="book.soQuyen"
                   min="0"
                 />
               </div>
@@ -86,7 +86,7 @@
                   type="number"
                   class="form-control"
                   id="namXB"
-                  v-model="book.NamXuatBan"
+                  v-model="book.namXuatBan"
                   min="1800"
                   max="2100"
                   placeholder="2025"
@@ -97,7 +97,7 @@
             <div class="row g-3 mb-3">
               <div class="col-md-6">
                 <label for="maNXB" class="form-label fw-semibold small">Nhà Xuất Bản</label>
-                <select class="form-select" id="maNXB" v-model="book.MaNXB">
+                <select class="form-select" id="maNXB" v-model="book.maNXB">
                   <option value="" disabled>-- Chọn Nhà Xuất Bản --</option>
                   <option v-for="nxb in publishers" :key="nxb._id" :value="nxb._id">
                     {{ nxb.tenNXB }} ({{ nxb.maNXB }})
@@ -110,7 +110,7 @@
                   type="text"
                   class="form-control"
                   id="tacGia"
-                  v-model="book.TacGia"
+                  v-model="book.tacGia"
                   placeholder="Nhập tên tác giả"
                 />
               </div>
@@ -121,7 +121,7 @@
               <textarea
                 class="form-control"
                 id="moTa"
-                v-model="book.MoTa"
+                v-model="book.moTa"
                 rows="4"
                 placeholder="Nhập tóm tắt nội dung hoặc ghi chú về sách..."
               ></textarea>
@@ -195,14 +195,14 @@ export default {
     const isSubmitting = ref(false);
 
     const book = ref({
-      MaSach: "",
-      TenSach: "",
-      DonGia: 0,
-      SoQuyen: 1,
-      NamXuatBan: new Date().getFullYear(),
-      MaNXB: "",
-      TacGia: "",
-      MoTa: "",
+      maSach: "",
+      tenSach: "",
+      donGia: 0,
+      soQuyen: 1,
+      namXuatBan: new Date().getFullYear(),
+      maNXB: "",
+      tacGia: "",
+      moTa: "",
     });
 
     const publishers = ref([]);
@@ -210,8 +210,8 @@ export default {
     const previewUrl = ref("");
     const fileInput = ref(null);
 
-    const API_URL_NXB = "http://localhost:3000/api/nhaxuatban";
-    const API_URL_SACH = "http://localhost:3000/api/sach";
+    const API_URL_NXB = "http://localhost:3000/api/v1/nhaxuatban";
+    const API_URL_SACH = "http://localhost:3000/api/v1/sach";
 
     const getPublishers = async () => {
       try {
@@ -227,23 +227,24 @@ export default {
       isLoadingBook.value = true;
       try {
         const { data } = await axios.get(`${API_URL_SACH}/${id}`);
+        const rawField = data.maNXB ?? data.MaNXB;
         const rawNxb =
-          typeof data.MaNXB === "object" ? data.MaNXB?._id || data.MaNXB?.maNXB : data.MaNXB;
+          typeof rawField === "object" ? rawField?._id || rawField?.maNXB : rawField;
         const matchedNxb = publishers.value.find(
           (n) => n._id === rawNxb || n.maNXB === rawNxb
         );
 
         book.value = {
-          MaSach: data.MaSach || "",
-          TenSach: data.TenSach || "",
-          DonGia: data.DonGia ?? 0,
-          SoQuyen: data.SoQuyen ?? 0,
-          NamXuatBan: data.NamXuatBan || new Date().getFullYear(),
-          MaNXB: matchedNxb ? matchedNxb._id : rawNxb || "",
-          TacGia: data.TacGia || "",
-          MoTa: data.MoTa || "",
+          maSach: data.maSach || "",
+          tenSach: data.tenSach || "",
+          donGia: data.donGia ?? 0,
+          soQuyen: data.soQuyen ?? 0,
+          namXuatBan: data.namXuatBan || new Date().getFullYear(),
+          maNXB: matchedNxb ? matchedNxb._id : rawNxb || "",
+          tacGia: data.tacGia || "",
+          moTa: data.moTa || "",
         };
-        previewUrl.value = data.HinhAnh ? getBookImageUrl(data.HinhAnh) : "";
+        previewUrl.value = data.hinhAnh ? getBookImageUrl(data.hinhAnh) : "";
       } catch (error) {
         console.error("Lỗi tải thông tin sách:", error);
         toast.error("Không tìm thấy thông tin sách cần chỉnh sửa.");
@@ -263,14 +264,14 @@ export default {
 
     const resetForm = () => {
       book.value = {
-        MaSach: "",
-        TenSach: "",
-        DonGia: 0,
-        SoQuyen: 1,
-        NamXuatBan: new Date().getFullYear(),
-        MaNXB: "",
-        TacGia: "",
-        MoTa: "",
+        maSach: "",
+        tenSach: "",
+        donGia: 0,
+        soQuyen: 1,
+        namXuatBan: new Date().getFullYear(),
+        maNXB: "",
+        tacGia: "",
+        moTa: "",
       };
       selectedFile.value = null;
       previewUrl.value = "";
@@ -278,21 +279,21 @@ export default {
     };
 
     const submitBook = async () => {
-      if (!book.value.MaSach || !book.value.TenSach) {
+      if (!book.value.maSach || !book.value.tenSach) {
         toast.warning("Vui lòng nhập Mã Sách và Tên Sách!");
         return;
       }
 
       isSubmitting.value = true;
       const formData = new FormData();
-      formData.append("MaSach", book.value.MaSach);
-      formData.append("TenSach", book.value.TenSach);
-      formData.append("DonGia", book.value.DonGia);
-      formData.append("SoQuyen", book.value.SoQuyen);
-      formData.append("NamXuatBan", book.value.NamXuatBan);
-      formData.append("MaNXB", book.value.MaNXB);
-      formData.append("TacGia", book.value.TacGia);
-      formData.append("MoTa", book.value.MoTa);
+      formData.append("maSach", book.value.maSach);
+      formData.append("tenSach", book.value.tenSach);
+      formData.append("donGia", book.value.donGia);
+      formData.append("soQuyen", book.value.soQuyen);
+      formData.append("namXuatBan", book.value.namXuatBan);
+      formData.append("maNXB", book.value.maNXB);
+      formData.append("tacGia", book.value.tacGia);
+      formData.append("moTa", book.value.moTa);
 
       if (selectedFile.value) {
         formData.append("HinhAnh", selectedFile.value);

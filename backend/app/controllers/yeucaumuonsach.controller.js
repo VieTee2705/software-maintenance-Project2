@@ -1,13 +1,16 @@
 import YeuCauMuonSachService from "../services/yeucaumuonsach.service.js";
+import ApiError from "../api-error.js";
+import logger from "../utils/logger.js";
 
 // Tạo yêu cầu mượn (User gửi từ giỏ hàng)
 export const create = async (req, res, next) => {
   try {
     // req.body cần có: { MaDocGia: "...", DanhSachSach: [{MaSach: "...", TenSach: "..."}] }
     const document = await YeuCauMuonSachService.create(req.body);
-    return res.send(document);
+    return res.status(201).send(document);
   } catch (error) {
-    return next(new Error(`Lỗi khi tạo yêu cầu mượn: ${error.message}`));
+    if (error instanceof ApiError) return next(error);
+    return next(new ApiError(500, `Lỗi khi tạo yêu cầu mượn: ${error.message}`));
   }
 };
 
@@ -17,23 +20,33 @@ export const findAll = async (req, res, next) => {
     const documents = await YeuCauMuonSachService.findAll();
     return res.send(documents);
   } catch (error) {
-    return next(new Error(`Lỗi khi lấy danh sách: ${error.message}`));
+    if (error instanceof ApiError) return next(error);
+    return next(new ApiError(500, `Lỗi khi lấy danh sách: ${error.message}`));
   }
 };
 
-// Duyệt yêu cầu (Admin cập nhật trạng thái)
+/**
+ * Cập nhật trạng thái phiếu mượn (Admin / Nhân viên) và ghi nhận audit log
+ */
 export const updateStatus = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { TrangThai } = req.body; // Ví dụ gửi lên: { "TrangThai": "DaDuyet" }
+    const { TrangThai } = req.body;
     const document = await YeuCauMuonSachService.updateStatus(id, TrangThai);
 
     if (!document) {
-      return next(new Error("Không tìm thấy yêu cầu"));
+      return next(new ApiError(404, "Không tìm thấy yêu cầu"));
     }
+
+    logger.audit("UPDATE_BORROW_STATUS", req.user, {
+      requestId: id,
+      trangThai: TrangThai,
+    });
+
     return res.send({ message: "Cập nhật trạng thái thành công", document });
   } catch (error) {
-    return next(new Error(`Lỗi cập nhật: ${error.message}`));
+    if (error instanceof ApiError) return next(error);
+    return next(new ApiError(500, `Lỗi cập nhật: ${error.message}`));
   }
 };
 

@@ -39,24 +39,24 @@
                   <td class="ps-4">
                     <div class="d-flex align-items-center gap-3">
                       <img
-                        :src="getBookImageUrl(item.HinhAnh)"
+                        :src="getBookImageUrl(item.hinhAnh || item.HinhAnh)"
                         class="rounded border flex-shrink-0"
                         width="48"
                         height="66"
                         style="object-fit: cover;"
-                        :alt="item.TenSach"
+                        :alt="item.tenSach || item.TenSach"
                         @error="handleBookImageError"
                       />
                       <div>
-                        <div class="fw-semibold text-dark">{{ item.TenSach }}</div>
-                        <small class="text-muted d-block">{{ item.TacGia || "Chưa rõ tác giả" }}</small>
-                        <small class="text-orange fw-semibold">{{ formatCurrency(item.DonGia) }}</small>
+                        <div class="fw-semibold text-dark">{{ item.tenSach || item.TenSach }}</div>
+                        <small class="text-muted d-block">{{ item.tacGia || item.TacGia || "Chưa rõ tác giả" }}</small>
+                        <small class="text-orange fw-semibold">{{ formatCurrency(item.donGia ?? item.DonGia) }}</small>
                       </div>
                     </div>
                   </td>
 
                   <td>
-                    <span class="badge bg-light text-secondary border">{{ item.MaSach }}</span>
+                    <span class="badge bg-light text-secondary border">{{ item.maSach || item.MaSach }}</span>
                   </td>
 
                   <td>
@@ -68,7 +68,7 @@
                         <input
                           type="text"
                           class="form-control text-center fw-semibold text-navy bg-white"
-                          :value="item.SoLuong || 1"
+                          :value="item.soLuong ?? item.SoLuong ?? 1"
                           readonly
                         />
                         <button class="btn btn-subtle" type="button" @click="increaseQty(index)">
@@ -103,14 +103,14 @@
           <div class="mb-3">
             <small class="text-muted d-block">Họ và tên</small>
             <div class="fw-semibold text-dark">
-              {{ `${currentUser.hoLot || ""} ${currentUser.tenDocGia || currentUser.HoTenNV || ""}`.trim() || "Chưa cập nhật" }}
+              {{ `${currentUser.hoLot || ""} ${currentUser.tenDocGia || currentUser.hoTenNV || currentUser.HoTenNV || ""}`.trim() || "Chưa cập nhật" }}
             </div>
           </div>
 
           <div class="mb-3">
             <small class="text-muted d-block">Mã độc giả / Mã định danh</small>
             <span class="status-badge status-neutral mt-1">
-              {{ currentUser.maDocGia || currentUser.MSNV || "Chưa có mã" }}
+              {{ currentUser.maDocGia || currentUser.msnv || currentUser.MSNV || "Chưa có mã" }}
             </span>
           </div>
 
@@ -119,9 +119,9 @@
             <div class="small fw-medium">{{ currentUser.email }}</div>
           </div>
 
-          <div class="mb-3" v-if="currentUser.dienThoai || currentUser.SoDienThoai">
+          <div class="mb-3" v-if="currentUser.dienThoai || currentUser.soDienThoai || currentUser.SoDienThoai">
             <small class="text-muted d-block">Điện thoại</small>
-            <div class="small fw-medium">{{ currentUser.dienThoai || currentUser.SoDienThoai }}</div>
+            <div class="small fw-medium">{{ currentUser.dienThoai || currentUser.soDienThoai || currentUser.SoDienThoai }}</div>
           </div>
 
           <div class="p-3 bg-light rounded-2 mb-4 border">
@@ -162,7 +162,7 @@ import { formatCurrency, formatDate, getBookImageUrl, handleBookImageError } fro
 import { toast } from "@/utils/toast";
 
 const MAX_BOOKS_ALLOWED = 3;
-const API_URL = "http://localhost:3000/api/yeucaumuonsach";
+const API_URL = "http://localhost:3000/api/v1/yeucaumuonsach";
 
 const cartItems = ref([]);
 const currentUser = ref({});
@@ -170,7 +170,7 @@ const isSubmitting = ref(false);
 const router = useRouter();
 
 const totalQuantity = computed(() => {
-  return cartItems.value.reduce((sum, item) => sum + (Number(item.SoLuong) || 1), 0);
+  return cartItems.value.reduce((sum, item) => sum + (Number(item.soLuong ?? item.SoLuong) || 1), 0);
 });
 
 const expectedReturnDate = computed(() => {
@@ -200,28 +200,30 @@ onMounted(() => {
 });
 
 const increaseQty = (index) => {
-  if (!cartItems.value[index].SoLuong) {
-    cartItems.value[index].SoLuong = 1;
-  }
+  const item = cartItems.value[index];
+  const qty = Number(item.soLuong ?? item.SoLuong ?? 1);
+  item.soLuong = qty;
 
   if (totalQuantity.value >= MAX_BOOKS_ALLOWED) {
     toast.warning(`Bạn chỉ được mượn tối đa ${MAX_BOOKS_ALLOWED} quyển sách mỗi lần!`);
     return;
   }
 
-  const stock = cartItems.value[index].SoQuyen;
-  if (typeof stock === "number" && cartItems.value[index].SoLuong >= stock) {
-    toast.warning(`Sách "${cartItems.value[index].TenSach}" chỉ còn ${stock} quyển trong kho.`);
+  const stock = item.soQuyen ?? item.SoQuyen;
+  if (typeof stock === "number" && qty >= stock) {
+    toast.warning(`Sách "${item.tenSach || item.TenSach}" chỉ còn ${stock} quyển trong kho.`);
     return;
   }
 
-  cartItems.value[index].SoLuong++;
+  item.soLuong = qty + 1;
   updateCartStorage();
 };
 
 const decreaseQty = (index) => {
-  if (cartItems.value[index].SoLuong > 1) {
-    cartItems.value[index].SoLuong--;
+  const item = cartItems.value[index];
+  const qty = Number(item.soLuong ?? item.SoLuong ?? 1);
+  if (qty > 1) {
+    item.soLuong = qty - 1;
     updateCartStorage();
   } else {
     removeItem(index);
@@ -232,7 +234,7 @@ const removeItem = (index) => {
   const removed = cartItems.value[index];
   cartItems.value.splice(index, 1);
   updateCartStorage();
-  toast.info(`Đã xóa "${removed?.TenSach || "sách"}" khỏi giỏ mượn.`);
+  toast.info(`Đã xóa "${removed?.tenSach || removed?.TenSach || "sách"}" khỏi giỏ mượn.`);
 };
 
 const submitRequest = async () => {
@@ -254,14 +256,14 @@ const submitRequest = async () => {
   isSubmitting.value = true;
   try {
     const payload = {
-      MaDocGia: currentUser.value.maDocGia || currentUser.value._id,
-      DanhSachSach: cartItems.value.map((book) => ({
-        MaSach: book.MaSach,
-        TenSach: book.TenSach,
-        SoLuong: Number(book.SoLuong || 1),
+      maDocGia: currentUser.value.maDocGia || currentUser.value._id,
+      danhSachSach: cartItems.value.map((book) => ({
+        maSach: book.maSach || book.MaSach,
+        tenSach: book.tenSach || book.TenSach,
+        soLuong: Number(book.soLuong ?? book.SoLuong ?? 1),
       })),
-      NgayHenTra: new Date(new Date().setDate(new Date().getDate() + 7)),
-      TrangThai: "DangCho",
+      ngayHenTra: new Date(new Date().setDate(new Date().getDate() + 7)),
+      trangThai: "DangCho",
     };
 
     await axios.post(API_URL, payload);
